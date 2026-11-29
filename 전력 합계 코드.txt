@@ -1,0 +1,46 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TimeEscape.Future.UI
+{
+    public class PowerSumView : MonoBehaviour
+    {
+        [Header("UI Elements")]
+        [SerializeField] private Image[] switchIndicatorImages;
+        [SerializeField] private Image outputGaugeFill;
+        [SerializeField] private Text outputSumText;
+
+        [Header("Palette")]
+        [SerializeField] private Color switchOffColor = new Color(0.15f, 0.18f, 0.24f, 1.0f);
+        [SerializeField] private Color switchOnColor = new Color(0.0f, 0.85f, 1.0f, 1.0f);
+        [SerializeField] private Color overloadColor = new Color(1.0f, 0.25f, 0.35f, 1.0f);
+        [SerializeField] private Color optimalSixteenColor = new Color(0.15f, 1.0f, 0.65f, 1.0f);
+
+        public void UpdateSwitchVisual(int index, bool isOn)
+        {
+            if (index < 0 || index >= switchIndicatorImages.Length) return;
+            switchIndicatorImages[index].color = isOn ? switchOnColor : switchOffColor;
+        }
+
+        public void UpdateOutputDisplay(int currentSum, int targetSum = 16)
+        {
+            if (outputSumText != null)
+                outputSumText.text = $"{currentSum:00} / {targetSum:00}";
+
+            Color stateColor = switchOnColor;
+            if (currentSum == targetSum)
+                stateColor = optimalSixteenColor;
+            else if (currentSum > targetSum)
+                stateColor = overloadColor;
+
+            if (outputGaugeFill != null)
+            {
+                outputGaugeFill.fillAmount = Mathf.Clamp01((float)currentSum / targetSum);
+                outputGaugeFill.color = stateColor;
+            }
+
+            if (outputSumText != null)
+                outputSumText.color = stateColor;
+        }
+    }
+}
