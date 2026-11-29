@@ -1,0 +1,48 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TimeEscape.Future.UI
+{
+    public class PartAssemblyView : MonoBehaviour
+    {
+        [Header("Part Transforms")]
+        [SerializeField] private RectTransform partATransform;
+        [SerializeField] private RectTransform partBTransform;
+
+        [Header("Connection Visuals")]
+        [SerializeField] private Image energyBridgeLine;
+        [SerializeField] private Image workbenchFrame;
+
+        [Header("Palette")]
+        [SerializeField] private Color disconnectedColor = new Color(0.35f, 0.4f, 0.48f, 0.5f);
+        [SerializeField] private Color energyFlowColor = new Color(0.2f, 0.95f, 1.0f, 1.0f);
+        [SerializeField] private Color completedGoldColor = new Color(1.0f, 0.85f, 0.3f, 1.0f);
+
+        public void RefreshPartsLayout(int offsetX_A, int angleA, int offsetX_B, int angleB, bool isConnected)
+        {
+            if (partATransform != null)
+            {
+                partATransform.anchoredPosition = new Vector2(offsetX_A * 20f, partATransform.anchoredPosition.y);
+                partATransform.localRotation = Quaternion.Euler(0f, 0f, -angleA);
+            }
+
+            if (partBTransform != null)
+            {
+                partBTransform.anchoredPosition = new Vector2(offsetX_B * 20f, partBTransform.anchoredPosition.y);
+                partBTransform.localRotation = Quaternion.Euler(0f, 0f, -angleB);
+            }
+
+            if (energyBridgeLine != null)
+                energyBridgeLine.color = isConnected ? energyFlowColor : disconnectedColor;
+        }
+
+        public void PlayAssemblyCompleteVisual()
+        {
+            if (energyBridgeLine != null)
+                energyBridgeLine.color = completedGoldColor;
+
+            if (workbenchFrame != null)
+                workbenchFrame.color = completedGoldColor;
+        }
+    }
+}
