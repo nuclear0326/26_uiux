@@ -1,0 +1,65 @@
+namespace TimeEscape.Future
+{
+    public class PartAssemblyPuzzle
+    {
+        public int RotationStepDegrees { get; }
+        public int PartAOffsetX { get; private set; }
+        public int PartBOffsetX { get; private set; }
+        public int PartAAngle { get; private set; }
+        public int PartBAngle { get; private set; }
+
+        public int TargetOffsetDeltaX { get; }
+        public int TargetAngleA { get; }
+        public int TargetAngleB { get; }
+
+        public bool HasAssembledCorePart { get; private set; }
+
+        public PartAssemblyPuzzle(
+            int rotationStepDegrees,
+            int targetOffsetDeltaX,
+            int targetAngleA,
+            int targetAngleB)
+        {
+            RotationStepDegrees = rotationStepDegrees > 0 ? rotationStepDegrees : 90;
+            TargetOffsetDeltaX = targetOffsetDeltaX;
+            TargetAngleA = NormalizeAngle(targetAngleA);
+            TargetAngleB = NormalizeAngle(targetAngleB);
+        }
+
+        public void MovePartA(int deltaX) => PartAOffsetX += deltaX;
+        public void MovePartB(int deltaX) => PartBOffsetX += deltaX;
+
+        public void RotatePartA(int direction)
+        {
+            PartAAngle = NormalizeAngle(PartAAngle + direction * RotationStepDegrees);
+        }
+
+        public void RotatePartB(int direction)
+        {
+            PartBAngle = NormalizeAngle(PartBAngle + direction * RotationStepDegrees);
+        }
+
+        public bool IsEnergyConnected()
+        {
+            int currentDeltaX = PartBOffsetX - PartAOffsetX;
+            return currentDeltaX == TargetOffsetDeltaX &&
+                   PartAAngle == TargetAngleA &&
+                   PartBAngle == TargetAngleB;
+        }
+
+        public bool ConfirmAssembly()
+        {
+            if (!IsEnergyConnected())
+                return false;
+
+            HasAssembledCorePart = true;
+            return true;
+        }
+
+        private static int NormalizeAngle(int angle)
+        {
+            int normalized = angle % 360;
+            return normalized < 0 ? normalized + 360 : normalized;
+        }
+    }
+}
