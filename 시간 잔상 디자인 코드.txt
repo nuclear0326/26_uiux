@@ -1,0 +1,53 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TimeEscape.Future.UI
+{
+    public class AfterimageSocketView : MonoBehaviour
+    {
+        [Header("Afterimage Sockets")]
+        [SerializeField] private RectTransform pastSocket;
+        [SerializeField] private RectTransform presentSocket;
+        [SerializeField] private RectTransform futureSocket;
+
+        [SerializeField] private Image pastImage;
+        [SerializeField] private Image presentImage;
+        [SerializeField] private Image futureImage;
+        [SerializeField] private Text statusText;
+
+        [Header("Timeline Hologram Colors")]
+        [SerializeField] private Color pastAmberColor = new Color(1.0f, 0.65f, 0.2f, 0.55f);
+        [SerializeField] private Color presentCyanColor = new Color(0.1f, 0.9f, 1.0f, 0.55f);
+        [SerializeField] private Color futureVioletColor = new Color(0.75f, 0.35f, 1.0f, 0.55f);
+        [SerializeField] private Color alignedStableColor = new Color(0.3f, 1.0f, 0.8f, 1.0f);
+
+        public void UpdateAfterimages(int pastStep, int presentStep, int futureStep, int stepCount, bool isStabilized)
+        {
+            float angleUnit = 360f / Mathf.Max(1, stepCount);
+
+            if (pastSocket != null) pastSocket.localRotation = Quaternion.Euler(0f, 0f, -pastStep * angleUnit);
+            if (presentSocket != null) presentSocket.localRotation = Quaternion.Euler(0f, 0f, -presentStep * angleUnit);
+            if (futureSocket != null) futureSocket.localRotation = Quaternion.Euler(0f, 0f, -futureStep * angleUnit);
+
+            if (isStabilized)
+            {
+                if (pastImage != null) pastImage.color = alignedStableColor;
+                if (presentImage != null) presentImage.color = alignedStableColor;
+                if (futureImage != null) futureImage.color = alignedStableColor;
+            }
+            else
+            {
+                if (pastImage != null) pastImage.color = pastAmberColor;
+                if (presentImage != null) presentImage.color = presentCyanColor;
+                if (futureImage != null) futureImage.color = futureVioletColor;
+            }
+        }
+
+        public void ShowInsertionFeedback(string message, bool success)
+        {
+            if (statusText == null) return;
+            statusText.text = message;
+            statusText.color = success ? alignedStableColor : new Color(1.0f, 0.35f, 0.35f, 1.0f);
+        }
+    }
+}
