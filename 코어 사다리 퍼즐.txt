@@ -1,0 +1,96 @@
+using System;
+using System.Collections.Generic;
+
+namespace TimeEscape.Future
+{
+    public struct LadderRung
+    {
+        public int LeftRailIndex;
+        public float YPosition;
+
+        public LadderRung(int leftRailIndex, float yPosition)
+        {
+            LeftRailIndex = leftRailIndex;
+            YPosition = yPosition;
+        }
+    }
+
+    public class TimeCoreLadderPuzzle
+    {
+        public int RailCount { get; }
+        public int TargetRailIndex { get; }
+        public bool HasStabilizerPart { get; private set; }
+
+        private readonly List<LadderRung> _rungs = new List<LadderRung>();
+
+        public TimeCoreLadderPuzzle(int railCount, int targetRailIndex)
+        {
+            if (railCount < 2)
+                throw new ArgumentException("레일은 최소 2개 이상 필요합니다.");
+
+            RailCount = railCount;
+            TargetRailIndex = Math.Clamp(targetRailIndex, 0, railCount - 1);
+        }
+
+        public bool PlaceRung(int leftRailIndex, float yPosition)
+        {
+            if (leftRailIndex < 0 || leftRailIndex >= RailCount - 1)
+                return false;
+
+            _rungs.Add(new LadderRung(leftRailIndex, yPosition));
+            _rungs.Sort((a, b) => a.YPosition.CompareTo(b.YPosition));
+            return true;
+        }
+
+        public bool RemoveRungAt(int index)
+        {
+            if (index < 0 || index >= _rungs.Count)
+                return false;
+
+            _rungs.RemoveAt(index);
+            return true;
+        }
+
+        public void ClearRungs()
+        {
+            _rungs.Clear();
+        }
+
+        public IReadOnlyList<LadderRung> GetRungs() => _rungs;
+
+        /// <summary>
+        /// 시작 레일에서 코어 하나를 떨어뜨려 최종 도착 레일과 성공 여부를 반환합니다.
+        /// 실패 시 상태가 초기화되어 발판을 다시 배치해 재도전할 수 있습니다.
+        /// </summary>
+        public (int finalRail, bool isSuccess) DropCore(int startRailIndex, float startY = 100f, float endY = 0f)
+        {
+            int currentRail = Math.Clamp(startRailIndex, 0, RailCount - 1);
+            float currentY = startY;
+
+            foreach (var rung in _rungs)
+            {
+                if (rung.YPosition > currentY || rung.YPosition < endY)
+                    continue;
+
+                if (currentRail == rung.LeftRailIndex)
+                {
+                    currentRail += 1;
+                    currentY = rung.YPosition;
+                }
+                else if (currentRail == rung.LeftRailIndex + 1)
+                {
+                    currentRail -= 1;
+                    currentY = rung.YPosition;
+                }
+            }
+
+            bool success = currentRail == TargetRailIndex;
+            if (success)
+            {
+                HasStabilizerPart = true;
+            }
+
+            return (currentRail, success);
+        }
+    }
+}
