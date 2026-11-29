@@ -24,8 +24,8 @@ public final class VerifyProgression {
         state.complete("ACT_GET_CIPHER");state.complete("PZ006"); state.completeDiagnosis(); state.collect("USB"); state.complete("PZ007");state.complete("PZ021");
     }
     static void device(GameState state) {
-        state.complete("PZ008"); state.collect("CASE"); state.collect("CELL"); state.collect("MODULE");
-        state.complete("PZ010"); state.complete("PZ011");
+         state.collect("CASE"); state.collect("CELL"); state.collect("MODULE");
+        state.complete("PZ010"); timeescape.testutil.ExpandedProgress.coordinates(state);
     }
     public static void main(String[] args) throws Exception {
         String data;
@@ -33,7 +33,7 @@ public final class VerifyProgression {
             data=new String(in.readAllBytes(),StandardCharsets.UTF_8);
         }
         ProgressCatalog original=parse(data);
-        check(original.steps().size()==21,"current tutorial and legacy states defined");
+        check(original.steps().size()==35&&original.steps().containsKey("ACT_READ_PAST_MEMO"),"current tutorial, memo prerequisite and legacy states defined");
         for (boolean firstUsb : new boolean[]{true,false}) {
             GameState state=new GameState(original);
             check(state.roomId().equals("present_1"),"initial room");
@@ -45,28 +45,28 @@ public final class VerifyProgression {
             device(state);
             check(state.done("GATE001")&&state.roomUnlocked("past_1"),"automatic room unlock");
             check(state.has("DEVICE")&&!state.has("CASE"),"assembly reward and cost");
-            check(state.missionCompletedCount("M_USB")==4&&state.missionCompletedCount("M_DEVICE")==4,"UI counts");
+            check(state.missionCompletedCount("M_USB")==4&&state.missionCompletedCount("M_DEVICE")==2,"UI counts");
             var snap=state.snapshot(); state.moveToPast();
             check(snap.roomId().equals("present_1"),"snapshot detached");
-            blocked(()->state.enterRoom("present_1")); // Existing direction remains unchanged.
-            state.collectSparePart(); state.repairWatch(); state.collectSparePart();
+            state.enterRoom("present_1"); check(state.powered(),"return keeps restored power"); state.enterRoom("past_1");
+            state.collectSparePart();timeescape.testutil.ExpandedProgress.archive(state); timeescape.testutil.ExpandedProgress.repair(state); state.collectSparePart();timeescape.testutil.ExpandedProgress.archive(state);
             check(state.done("PZ002")&&!state.has("SPARE"),"reward cannot be farmed after consumption");
-            state.moveToFuture(); state.collectCorePart(); state.installCorePart(); state.collectCorePart();
+            state.moveToFuture(); timeescape.testutil.ExpandedProgress.core(state); state.installCorePart(); timeescape.testutil.ExpandedProgress.core(state);
             check(!state.has("CORE"),"core cannot be farmed");
             state.escape(); check(state.isEscaped()&&state.has("USB"),"ending and retained USB");
-            check(state.snapshot().completed().containsAll(Set.of("ACT_REPAIR","PZ003","ACT_INSTALL","ACT_ESCAPE")),"uniform IDs");
+            check(state.snapshot().completed().containsAll(Set.of("ACT_REPAIR","PZ030","ACT_INSTALL","ACT_ESCAPE")),"uniform IDs");
             state.complete("ACT_ESCAPE");check(state.isEscaped(),"completion idempotent");
         }
         String reordered=data.replace("step.PZ001.order=20","step.PZ001.order=1")
-            .replace("step.PZ011.order=40","step.PZ011.order=1");
+            .replace("step.PZ011.order=110","step.PZ011.order=1");
         GameState state=new GameState(parse(reordered));state.complete("PZ004");state.complete("ACT_GET_CIPHER");
         check(state.nextStep("M_USB").orElseThrow().id().equals("PZ006"),"display order does not bypass dependencies");
         check(!state.available("PZ008"),"reordered repair still blocked before analysis");
-        usb(state);check(state.nextObjectStep("WORKBENCH").orElseThrow().id().equals("PZ008"),"workbench follows prerequisites");device(state);check(state.canDepart(),"reordered data preserves gameplay");
+        usb(state);check(state.nextObjectStep("WORKBENCH").orElseThrow().id().equals("PZ009"),"workbench follows prerequisites");device(state);check(state.canDepart(),"reordered data preserves gameplay");
 
         String extended=data.replace("rooms=present_1,past_1,future_1","rooms=present_1,past_1,future_1,present_2")
-            .replace("room.present_1.exits=past_1","room.present_1.exits=past_1,present_2")
-            .replace("items=USB,CASE,CELL,MODULE,DEVICE,SPARE,CORE","items=USB,CASE,CELL,MODULE,DEVICE,SPARE,CORE,KEY")
+            .replace("room.present_1.exits=past_1,future_1","room.present_1.exits=past_1,future_1,present_2")
+            .replace("\nitems=","\nitems=KEY,")
             .replace("steps=","steps=PZ_EXTRA,PZ_INSIDE,") + """
 
             room.present_2.era=PRESENT
@@ -95,7 +95,7 @@ public final class VerifyProgression {
         blocked(()->expanded.complete("PZ_INSIDE"));state.enterRoom("present_2");state.complete("PZ_INSIDE");
         check(!state.has("KEY")&&state.flag("hidden_machine_repaired"),"new room item and environment rule");
         state.enterRoom("present_1");check(state.done("PZ_INSIDE"),"configured return retains completion");
-        check(state.nextObjectStep("WORKBENCH").orElseThrow().id().equals("PZ008"),"extension leaves existing objects intact");
+        check(state.nextObjectStep("WORKBENCH").orElseThrow().id().equals("PZ009"),"extension leaves existing objects intact");
         try { state.snapshot().items().add("KEY");throw new AssertionError("mutable snapshot"); }
         catch(UnsupportedOperationException expected){checks++;}
 

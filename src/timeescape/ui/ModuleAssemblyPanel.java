@@ -20,7 +20,7 @@ public final class ModuleAssemblyPanel extends RepairPuzzlePanel {
         reset.addActionListener(e->{if(isFinished())return;model=new ModuleAssemblyPuzzle();refresh();});
         JPanel actions=new JPanel(new BorderLayout(0,12));actions.setOpaque(false);status.setFont(GameFonts.body(15));
         actions.add(status,BorderLayout.NORTH);actions.add(PuzzleWorkspace.buttons(reset,action),BorderLayout.SOUTH);
-        add(PuzzleWorkspace.surface(board,"세 부품의 접점을\n소켓 방향에 맞추세요.","부품을 클릭하면\n시계 방향으로 90° 회전합니다.",actions),BorderLayout.CENTER);
+        add(PuzzleWorkspace.surface(board,"교체 모듈을 조립해\n과거 이동 기능을 복구하세요.","모듈을 회전해 접점과\n소켓의 방향을 맞추세요.",actions),BorderLayout.CENTER);
         getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke("ESCAPE"),"close-module");
         getActionMap().put("close-module",new AbstractAction(){public void actionPerformed(ActionEvent e){closePuzzle();}});
         refresh();
@@ -37,7 +37,7 @@ public final class ModuleAssemblyPanel extends RepairPuzzlePanel {
     void verify(){
         if(isFinished())return;
         if(model.solved()){
-            status.setForeground(LabTheme.GREEN);status.setText("모듈 조립이 완료되었습니다.");
+            status.setForeground(LabTheme.GREEN);status.setText("응급 수리를 위한 모듈 조립이 완료되었습니다.");
             reset.setEnabled(false);action.setEnabled(false);for(JButton part:board.parts)part.setEnabled(false);solve();
         }else {status.setForeground(new Color(234,157,118));status.setText("접점과 소켓 방향을 확인하세요.");}
     }

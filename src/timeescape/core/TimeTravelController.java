@@ -8,9 +8,21 @@ public final class TimeTravelController {
 
     public TimeTravelController(GameState state) { this.state = state; }
 
+    /** Only unlocked, connected destinations can be selected. Opening is not a trip. */
+    public boolean canTravelTo(String room) {
+        return state.has("DEVICE") && !state.introPresent() && !state.firstTravelComplete()
+            && state.roomUnlocked("past_1") && !state.roomId().equals(room) && state.canEnter(room);
+    }
+
+    public void travelTo(String room) {
+        if (!canTravelTo(room)) throw new IllegalStateException("아직 이동할 수 없는 시간대입니다.");
+        state.enterRoom(room);
+    }
+
+    /** Destination-specific travel is used by the picker. Retain the old forward API. */
     public boolean canTravel() {
-        return (state.era() == Era.PRESENT && state.canDepart())
-            || (state.era() == Era.PAST && state.isWatchRepaired());
+        return (state.era() == Era.PRESENT && (state.introPresent() ? state.canDepart() : canTravelTo("past_1")))
+            || (state.era() == Era.PAST && canTravelTo("future_1"));
     }
 
     public String destinationLabel() {

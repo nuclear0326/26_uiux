@@ -3,7 +3,6 @@ package timeescape.system;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.EnumMap;
 import java.util.Map;
 import javax.imageio.ImageIO;
 import timeescape.model.Era;
@@ -30,7 +29,10 @@ public final class ImageAssets {
             String path = "/assets/images/" + e.imageName();
             try (InputStream in = ImageAssets.class.getResourceAsStream(path)) {
                 if (in == null) throw new IllegalStateException("배경 이미지 없음: " + path);
-                return ImageIO.read(in);
+                BufferedImage image=ImageIO.read(in);
+                // PAST already contains the restored precision bench; no second patch or runtime enhancement.
+                if(image==null) throw new IllegalStateException("배경 이미지 읽기 실패: " + path);
+                return image;
             } catch (IOException ex) {
                 throw new IllegalStateException("이미지 로드 실패: " + path, ex);
             }

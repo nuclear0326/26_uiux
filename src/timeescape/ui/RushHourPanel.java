@@ -32,7 +32,6 @@ import timeescape.puzzle.FileRushHourModel.FileBlock;
  * 파일 블록은 가로/세로 한 방향으로만 미끄러진다.
  */
 public final class RushHourPanel extends JPanel implements AutoCloseable {
-    private static final Color BACK = new Color(11, 22, 31);
     private static final Color PANEL = new Color(19, 39, 51);
     private static final Color BRIGHT = new Color(228, 245, 252);
     private static final Color CYAN = new Color(99, 224, 218);

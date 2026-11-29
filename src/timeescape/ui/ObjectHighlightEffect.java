@@ -42,6 +42,13 @@ final class ObjectHighlightEffect {
     g.setPaint(new LinearGradientPaint(b.x,b.y,b.x+b.width,b.y+b.height,new float[]{0,.20f,.47f,.75f,1},new Color[]{new Color(255,219,148,0),new Color(255,219,148,(int)((width==3?135:width==8?22:8)*breath)),new Color(255,219,148,0),new Color(255,219,148,(int)((width==3?105:width==8?18:6)*breath)),new Color(255,219,148,0)}));g.draw(shape);
    }
   }
+  if (h.id().equals("PAST_BOOKSHELF")) {
+   // A readable rim on this small distant group; strength still follows the shared fade.
+   g.setColor(new Color(255,211,135,(int)(35*breath)));
+   g.setStroke(new BasicStroke(7f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(shape);
+   g.setColor(new Color(255,226,172,(int)(215*breath)));
+   g.setStroke(new BasicStroke(1.8f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(shape);
+  }
   g.dispose();
  }
 }

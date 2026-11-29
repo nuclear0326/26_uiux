@@ -22,7 +22,9 @@ public final class VerifyPuzzleLayout106 {
   Point start=model.start(0),end=model.end(0);
   VerifyRepairPanels.click(p,190+start.x*24,30+start.y*24);ok(model.paths.equals(original),"single click keeps circuit");
   VerifyRepairPanels.doubleClick(p,190+end.x*24,30+end.y*24);ok(model.paths.equals(original),"right endpoint cannot reset");
-  Point middle=model.paths.get(0).get(2);VerifyRepairPanels.doubleClick(p,190+middle.x*24,30+middle.y*24);ok(model.paths.equals(original),"path double click cannot reset");
+  Point middle=model.paths.get(0).get(2);VerifyRepairPanels.doubleClick(p,190+middle.x*24,30+middle.y*24);ok(model.paths.get(0).equals(original.get(0).subList(0,3)),"double click keeps prefix through clicked cell");
+  for(int i=1;i<model.rows.length;i++)ok(model.paths.get(i).equals(original.get(i)),"partial reset keeps other colors");
+  for(Point point:original.get(0).subList(3,original.get(0).size()))model.step(0,point);
   // A square cell corner lies outside the visible circular terminal.
   VerifyRepairPanels.doubleClick(p,190+start.x*24+10,30+start.y*24+10);ok(model.paths.equals(original),"outside terminal disc cannot reset");
   JPanel board=(JPanel)VerifyRepairPanels.field(p,"board");double s=((Number)VerifyRepairPanels.field(board,"scale")).doubleValue(),ox=((Number)VerifyRepairPanels.field(board,"ox")).doubleValue(),oy=((Number)VerifyRepairPanels.field(board,"oy")).doubleValue();

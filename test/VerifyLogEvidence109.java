@@ -41,8 +41,8 @@ public final class VerifyLogEvidence109 {
     VerifyAccidentDrag108.move(p,3,0);p.action.doClick(0);var order=p.model.order();String feedback=p.status.getText();
     VerifyAccidentDrag108.press(p,2);p.openEvidence();ok(p.source<0,"opening cancels floating card without moving it");
     ok(p.evidence.isVisible()&&!p.reset.isEnabled()&&!p.action.isEnabled()&&!p.board.isEnabled(),"reader disables background controls");
-    p.evidence.showPage(false);image(p,size[0],size[1],out.resolve("02-procedure-"+size[0]+".png"));
-    p.evidence.incident.doClick(0);image(p,size[0],size[1],out.resolve("03-incident-"+size[0]+".png"));rejectInput(p);
+    image(p,size[0],size[1],out.resolve("02-procedure-"+size[0]+".png"));
+    ok(p.evidence.pages.getComponentCount()==1,"procedure is the only reference page");rejectInput(p);
     p.evidence.getActionMap().get("dismiss").actionPerformed(null);
     ok(!p.evidence.isVisible()&&p.reset.isEnabled()&&p.action.isEnabled()&&p.board.isEnabled(),"close restores controls");
     ok(p.model.order().equals(order)&&p.status.getText().equals(feedback)&&p.model.stage()==1&&closed[0]==0&&completed[0]==0,"Esc reader keeps order feedback and host");
@@ -54,7 +54,7 @@ public final class VerifyLogEvidence109 {
     p.recordButton.doClick(0);rejectInput(p);p.evidence.dismiss.doClick(0);ok(p.model.stage()==2&&p.model.selected()==selection&&p.status.getText().equals(feedback),"comparison selection and error survive X close");
     // Parent Esc prioritizes reader too, even when focus is not on a tab.
     p.openEvidence();p.getActionMap().get("cancel-drag").actionPerformed(null);ok(!p.evidence.isVisible()&&closed[0]==0,"parent Esc closes only reader");
-    VerifyAccidentDrag108.click(p,2);p.openEvidence();p.evidence.normal.doClick(0);p.evidence.incident.doClick(0);p.evidence.dismiss.doClick(0);ok(p.model.selected()==2,"correct selection retained without auto-completing");
+    VerifyAccidentDrag108.click(p,2);p.openEvidence();p.evidence.dismiss.doClick(0);ok(p.model.selected()==2,"correct selection retained without auto-completing");
     ok(completed[0]==0,"reading never completes puzzle");p.action.doClick(0);p.action.doClick(0);ok(completed[0]==1,"only final verify completes once");p.openEvidence();ok(!p.evidence.isVisible(),"completed panel cannot reopen reader");
     AccidentLogPanel closedPanel=new AccidentLogPanel(()->completed[0]++,()->closed[0]++);VerifyAccident94.paint(closedPanel,size[0],size[1]);closedPanel.openEvidence();closedPanel.cancelSession();closedPanel.closeEvidence();closedPanel.openEvidence();closedPanel.verify();closedPanel.developerSkip();ok(!closedPanel.evidence.isVisible()&&completed[0]==1,"closing host prevents later reader and completion");
    }

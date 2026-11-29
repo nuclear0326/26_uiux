@@ -1,0 +1,16 @@
+TIME ESCAPE common time travel v162 (2026-11-29)
+
+User-approved common mix 03: same sound for first visits and revisits.
+Existing project time_travel.wav (2.8 s) starts at 0.050 s.
+rubberduck teleport_01.ogg (0.447104 s), CC0 1.0, starts at 0.000 s.
+Source page: https://opengameart.org/content/50-cc0-sci-fi-sfx
+Original author pack was downloaded during the AV research; no game audio from another commercial title used.
+
+Approved preview: TIME_ESCAPE_common_travel_03_near_simultaneous.wav
+44.1 kHz stereo PCM16, 2.85 s. Original speed and full tails preserved.
+T1 comparison gain 0.5435755360259275, followed by -5 dB and 5 ms edge fades.
+Existing comparison gain 0.60. No new EQ or pitch/time stretching.
+Production time_travel_common.wav is the approved preview divided by 0.60,
+so the existing GameAudio SFX base gain 0.60 reproduces the approved level.
+User master and SFX settings still apply. Do not play the old time_travel.wav as a second layer.
+Existing time_travel.wav and opening-failure soundtrack remain unchanged.

@@ -1,0 +1,11 @@
+TIME ESCAPE ending frequency synchronization / v159
+Original synthesized tuning and lock tones implemented in FrequencySyncSound.java.
+No Goose Goose Duck audio, item_use, I3 or V1 is used by this ending sound.
+END1: JC Sounds - Sci-Fi Pack Vol 1 / Loop_SciFi Pack Vol 1_Futuristic Machine Hum.wav
+https://opengameart.org/content/jc-sounds-sci-fi-pack-vol-1
+License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Attribution: JC Sounds. Edited for TIME ESCAPE at the user's request.
+Changes: source 1.0-3.15s excerpt, 45Hz highpass, 1400Hz lowpass, edge fades,
+quiet short room reflections, gain balancing. END1 duration 2.39s. No pitch/speed change.
+Playback uses approved .60 SFX base gain, then saved MASTER x SFX settings.
+No endorsement by the original creator is implied.

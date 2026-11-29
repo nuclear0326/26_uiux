@@ -3,8 +3,8 @@ from pathlib import Path
 import argparse, hashlib, shutil, zipfile, subprocess
 
 parser=argparse.ArgumentParser()
-parser.add_argument('--version',default='118')
-parser.add_argument('--base',default='117')
+parser.add_argument('--version',default='172')
+parser.add_argument('--base',default='135')
 parser.add_argument('--artifacts-root',type=Path)
 parser.add_argument('--zip',action='store_true')
 args=parser.parse_args()
@@ -21,8 +21,14 @@ guide=(root/'docs/TEMPORARY_CHEAT.md').read_text(encoding='utf-8')
 guide=guide.replace('[미니게임 가이드](MINIGAME_TEAM_GUIDE.md)', '소스 저장소의 docs/MINIGAME_TEAM_GUIDE.md 참고')
 (dest/'TEMPORARY_CHEAT.md').write_text(guide,encoding='utf-8')
 app=dest/'app';app.mkdir(exist_ok=True)
-dialogue=app/'dialogue';dialogue.mkdir(exist_ok=True)
-shutil.copy2(root/'src/assets/dialogue/ko.txt',dialogue/'ko.txt')
+texts=app/'text';texts.mkdir(exist_ok=True)
+for filename in ['messages.txt','dialogue.txt','README.md']:
+    destination=texts/filename
+    bundled=(root/'src/assets/text'/filename).read_bytes()
+    # Repackaging must not silently overwrite user-edited text in an existing release.
+    if destination.exists() and destination.read_bytes()!=bundled:
+        raise RuntimeError(f'Edited external text preserved; use a new release folder: {destination}')
+    destination.write_bytes(bundled)
 fonts=app/'fonts';fonts.mkdir(exist_ok=True)
 source=artifacts/f'build/uix_v{args.version}.jar'
 target=app/source.name

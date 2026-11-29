@@ -8,7 +8,7 @@ final class SchematicDrawing {
  private SchematicDrawing(){}
  static final Color INK=new Color(179,206,204);
     static BufferedImage create(){
-        BufferedImage b=new BufferedImage(420,420,BufferedImage.TYPE_INT_RGB);Graphics2D g=b.createGraphics();LabTheme.quality(g);
+        BufferedImage b=new BufferedImage(1260,1260,BufferedImage.TYPE_INT_RGB);Graphics2D g=b.createGraphics();LabTheme.quality(g);g.scale(3,3);g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS,RenderingHints.VALUE_FRACTIONALMETRICS_ON);
         g.setColor(new Color(34,60,68));g.fillRect(0,0,420,420);
         Random r=new Random(81);for(int i=0;i<18000;i++){int n=r.nextInt(19);g.setColor(new Color(160,176,162,n));g.fillRect(r.nextInt(420),r.nextInt(420),1,1);}
         g.setColor(new Color(126,163,164,24));for(int x=0;x<420;x+=14)g.drawLine(x,0,x,420);for(int y=0;y<420;y+=14)g.drawLine(0,y,420,y);
@@ -31,9 +31,9 @@ final class SchematicDrawing {
         route(g,78,122,84,122,84,349,171,349,171,336);
         route(g,251,336,251,357,363,357,363,288);
         for(int x=121;x<300;x+=22){g.drawRect(x,307,12,9);g.drawLine(x+6,316,x+6,324);}
-        g.drawRect(114,369,188,24);g.drawLine(245,369,245,393);
-        g.setFont(GameFonts.body(14));g.drawString("시간 장치 / 제어 회로",122,386);g.drawString("R-07",252,386);
-        g.setFont(GameFonts.body(14));g.drawString("전원",30,51);g.drawString("제어",339,96);g.drawString("출력",339,309);
+        g.drawRect(145,365,130,31);
+        g.setFont(GameFonts.body(16));g.drawString("장치 제어 회로",157,387);
+        g.setFont(GameFonts.body(16));g.drawString("전원",30,51);g.drawString("제어",339,96);g.drawString("출력",339,309);
         // Drafting dimensions and small locating marks, with no placement numbers.
         g.setStroke(new BasicStroke(.8f));g.setColor(new Color(179,206,204,155));g.drawLine(100,81,100,30);g.drawLine(316,81,316,30);g.drawLine(100,39,185,39);g.drawLine(236,39,316,39);
         for(int x:new int[]{100,316})g.drawLine(x-4,43,x+4,35);

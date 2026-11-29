@@ -7,12 +7,19 @@ import timeescape.model.Era;
 public enum InteractionHint {
     NONE, LATER, READY;
 
+    /** Past progression is sequential: future tasks must not look active before their prerequisites. */
+    public boolean retainsLight(Era era) {
+        return this == READY || (this == LATER && era != Era.PAST);
+    }
+
     public static InteractionHint of(GameState state, String object) {
         if (state.introPresent()) {
             if (object.equals("CASE")) return state.has("DEVICE") ? NONE : READY;
             if (object.equals("POWER")) return NONE;
             return NONE;
         }
+        if (state.era()==Era.PAST && object.equals("PAST_MEMO")) return state.done("PZ022")||state.done("ACT_READ_PAST_MEMO")?NONE:state.available("ACT_READ_PAST_MEMO")?READY:LATER;
+        if(object.equals("PAST_PRECISION") && state.isWatchRepaired())return NONE;
         boolean powered = state.era()!=Era.PRESENT || state.powered() || object.equals("POWER");
         var item=state.catalog().items().get(object);
         if(item!=null && item.room().equals(state.roomId())) {

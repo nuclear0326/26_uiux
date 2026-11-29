@@ -16,3 +16,12 @@ Python과 NumPy가 필요합니다. 실행 위치와 무관하게 저장소 위�
 
 안전성 검증: `python test/verify_audio_authoring.py`
 현재 게임 음원 형식 검증: `python tools/verify_audio.py`
+
+
+## 승인된 배경의 수동 해상도 내보내기
+
+`ExportPastBackground.java`는 승인된 16:9 보정 이미지를 3840×2160 PNG로 보간해 새 파일에 저장합니다. 기존 자산을 덮어쓰지 않으며 빌드나 게임에서 실행하지 않습니다. 이는 생성형 복원이 아니라 파일 규격 변환입니다.
+
+`java -Djava.awt.headless=true tools/authoring/ExportPastBackground.java 입력.png 새출력.png`
+
+[과거 배경 자산 설명](../../docs/PAST_BACKGROUND_V151.md)

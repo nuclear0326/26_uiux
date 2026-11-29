@@ -27,15 +27,16 @@ public class VerifyLighting {
  public static void main(String[] args)throws Exception{
   Files.createDirectories(timeescape.testutil.ArtifactPaths.output("v19-preview"));
   check(PowerRestoration.level(0)==0);check(PowerRestoration.level(4.2)==1);check(PowerRestoration.level(10)==1);
-  check(PowerRestoration.level(.3)>PowerRestoration.level(.46));check(PowerRestoration.level(.84)>PowerRestoration.level(1.02));
+  check(PowerRestoration.level(.91)>PowerRestoration.level(1.02));check(PowerRestoration.level(2.16)>PowerRestoration.level(2.4));
   for(double t=0;t<4.3;t+=.01){float l=PowerRestoration.level(t);check(l>=0&&l<=1);}
   SwingUtilities.invokeAndWait(()->{try{
    var p=new GameScenePanel(id->{});p.setEra(Era.PRESENT);
+   var playbackField=GameScenePanel.class.getDeclaredField("powerPlayback");playbackField.setAccessible(true);var playback=playbackField.get(p);
+   var started=playback.getClass().getDeclaredField("started");started.setAccessible(true);
    var level=GameScenePanel.class.getDeclaredField("lightLevel");level.setAccessible(true);
    var timerField=GameScenePanel.class.getDeclaredField("lightingTimer");timerField.setAccessible(true);Timer timer=(Timer)timerField.get(p);
-   var start=GameScenePanel.class.getDeclaredField("lightStarted");start.setAccessible(true);
    ImageIO.write(render(p,1440,810),"png",timeescape.testutil.ArtifactPaths.output("v19-preview/before.png").toFile());
-   p.setPowered(true);check(timer.isRunning());long first=start.getLong(p);p.setPowered(true);check(start.getLong(p)==first);timer.stop();
+   p.setPowered(true);check(timer.isRunning());long first=started.getLong(playback);p.setPowered(true);check(started.getLong(playback)==first);timer.stop();
    var frames=new java.util.ArrayList<BufferedImage>();
    for(int i=0;i<=42;i++){level.setFloat(p,PowerRestoration.level(i/10.));frames.add(render(p,960,540));}
    gif(frames);

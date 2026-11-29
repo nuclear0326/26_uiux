@@ -1,7 +1,7 @@
 import java.util.*;import java.util.concurrent.atomic.*;import java.nio.file.*;import timeescape.core.*;import timeescape.puzzle.*;import timeescape.system.*;
 public class VerifyPuzzleRunner {
  static int checks;static void check(boolean b,String s){if(!b)throw new AssertionError(s);checks++;}
- static Map<String,PuzzleRunner.Launcher> all(PuzzleRunner.Launcher f){Map<String,PuzzleRunner.Launcher> m=new HashMap<>();for(String k:List.of("present","rush_hour","gears","wires","confirm","action","temporary_power","log_analysis"))m.put(k,f);return m;}
+ static Map<String,PuzzleRunner.Launcher> all(PuzzleRunner.Launcher f){Map<String,PuzzleRunner.Launcher> m=new HashMap<>();for(String k:List.of("present","rush_hour","gears","wires","confirm","action","temporary_power","device_diagnostic","core_separation","time_link","log_analysis","bookshelf","core_blueprint","archive_lock","clock_focus","future_ladder","future_assembly","future_socket"))m.put(k,f);return m;}
  static PuzzleRunner runner(GameState s){return new PuzzleRunner(all(step->PuzzleResult.SOLVED),()->s,()->true,step->{});}
  static void done(PuzzleRunner r,String id){check(r.run(id)==PuzzleRunner.Outcome.COMPLETED,id+" completed");}
  public static void main(String[] args)throws Exception{
@@ -19,10 +19,10 @@ public class VerifyPuzzleRunner {
    check(p.run("PZ008")==PuzzleRunner.Outcome.IGNORED,"repair blocked before analysis");
    for(boolean usb:new boolean[]{true,false}){
     if(usb){game.complete("ACT_GET_CIPHER");reference.complete("ACT_GET_CIPHER");for(String id:List.of("PZ006","PZ001")){done(p,id);reference.complete(id);}game.collect("USB");reference.collect("USB");done(p,"PZ007");reference.complete("PZ007");done(p,"PZ021");reference.complete("PZ021");}
-    else{done(p,"PZ008");reference.complete("PZ008");for(String item:List.of("CASE","CELL","MODULE")){game.collect(item);reference.collect(item);}for(String id:List.of("PZ010","PZ011")){done(p,id);reference.complete(id);}}
+    else{for(String item:List.of("CASE","CELL","MODULE")){game.collect(item);reference.collect(item);}done(p,"PZ010");reference.complete("PZ010");timeescape.testutil.ExpandedProgress.beforeBlueprint(game);timeescape.testutil.ExpandedProgress.beforeBlueprint(reference);for(String id:List.of("PZ008","PZ028","PZ011")){done(p,id);reference.complete(id);}}
     check(game.snapshot().equals(reference.snapshot()),"sequential progression matches reference");
    }
-   check(game.canDepart()&&game.has("USB")&&!game.has("CELL"),"gate rewards/consumption unchanged");game.moveToPast();reference.moveToPast();done(p,"PZ002");reference.complete("PZ002");check(game.has("SPARE"),"gear reward");game.repairWatch();reference.repairWatch();game.moveToFuture();reference.moveToFuture();done(p,"PZ003");reference.complete("PZ003");check(game.has("CORE"),"temporary power reward");check(game.snapshot().equals(reference.snapshot())&&saves.get()==10,"all puzzle kinds match existing progress and one callback each");
+   check(game.canDepart()&&game.has("USB")&&!game.has("CELL"),"gate rewards/consumption unchanged");game.moveToPast();reference.moveToPast();done(p,"PZ002");reference.complete("PZ002");check(game.has("SPARE"),"gear reward");timeescape.testutil.ExpandedProgress.repair(game);timeescape.testutil.ExpandedProgress.repair(reference);game.moveToFuture();reference.moveToFuture();timeescape.testutil.ExpandedProgress.beforeOutput(game);timeescape.testutil.ExpandedProgress.beforeOutput(reference);done(p,"PZ030");reference.complete("PZ030");check(game.has("CORE"),"core extraction reward");check(game.snapshot().equals(reference.snapshot())&&saves.get()==11,"all puzzle kinds match existing progress and one callback each");
    Path dir=Files.createTempDirectory("timeescape-runner-");SaveQueue queue=new SaveQueue(new SaveSlots(dir,ProgressCatalog.standard()));queue.saveAuto(game.snapshot(),true).get(5,java.util.concurrent.TimeUnit.SECONDS);check(queue.load(SaveSlots.Slot.AUTO).get(5,java.util.concurrent.TimeUnit.SECONDS).state().snapshot().equals(game.snapshot()),"new completion state persists in existing format");queue.close();
   }
   // Rush Hour uses the same 600ms cancellation gate, but reports a result instead of mutating progress.

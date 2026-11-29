@@ -25,7 +25,6 @@ public final class PresentPuzzlePanel extends JPanel {
         actions.add(reset);actions.add(close);actions.add(check);bottom.add(actions,BorderLayout.SOUTH);add(bottom,BorderLayout.SOUTH);
         for(int i=0;i<puzzle.size();i++)instruments.add(new Instrument(i));refresh();
     }
-    private static String serial(String id){return switch(id){case "PZ004"->"POWER DISTRIBUTION";case "PZ006"->"RESEARCH ARCHIVE";case "PZ008"->"DEVICE SCHEMATIC";case "PZ010"->"MODULE ASSEMBLY";default->"TEMPORAL ALIGNMENT";};}
     private void refresh(){status.setForeground(LabTheme.GREEN);status.setText(PuzzleChrome.text(puzzle.status()));for(Component c:instruments.getComponents()){Instrument b=(Instrument)c;b.getAccessibleContext().setAccessibleName(puzzle.label(b.index));b.setToolTipText(puzzle.label(b.index));}instruments.repaint();}
     private final class Instrument extends JButton {
         final int index;

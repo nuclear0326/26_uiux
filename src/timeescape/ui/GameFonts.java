@@ -18,9 +18,29 @@ public final class GameFonts {
   if(in==null)throw new IllegalStateException("Missing font: "+name);
   return Font.createFont(Font.TRUETYPE_FONT,in);
  }catch(Exception e){throw new IllegalStateException("Cannot load bundled font "+name,e);}}
- public static Font title(float size){return TITLE.deriveFont(size);}
- public static Font body(float size){return BODY.deriveFont(Math.max(14f,size));}
- public static Font button(float size){return BUTTON.deriveFont(size);}
+ private static final FontCache TITLES=new FontCache(TITLE), BODIES=new FontCache(BODY), BUTTONS=new FontCache(BUTTON);
+ private static final class FontCache {
+  private final Font base;
+  private final java.util.LinkedHashMap<Float,Font> sizes=new java.util.LinkedHashMap<>(32,.75f,true);
+  FontCache(Font base){this.base=base;}
+  private final java.util.concurrent.atomic.AtomicReferenceArray<Font> integral=new java.util.concurrent.atomic.AtomicReferenceArray<>(257);
+  Font at(float size){
+   int whole=(int)size;
+   if(size==whole&&whole>=0&&whole<integral.length()){
+    Font font=integral.get(whole);if(font!=null)return font;
+    integral.compareAndSet(whole,null,base.deriveFont(size));return integral.get(whole);
+   }
+   return fractional(size);
+  }
+  private synchronized Font fractional(float size){
+   Font font=sizes.get(size);
+   if(font==null){font=base.deriveFont(size);sizes.put(size,font);if(sizes.size()>128)sizes.remove(sizes.keySet().iterator().next());}
+   return font;
+  }
+ }
+ public static Font title(float size){return TITLES.at(size);}
+ public static Font body(float size){return BODIES.at(Math.max(14f,size));}
+ public static Font button(float size){return BUTTONS.at(size);}
  public static void installDefaults(){
   var defaults=UIManager.getDefaults();var keys=new java.util.ArrayList<Object>(defaults.keySet());
   for(Object key:keys)if(defaults.get(key) instanceof Font)UIManager.put(key,new FontUIResource(body(15)));

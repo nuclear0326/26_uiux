@@ -4,7 +4,7 @@ import java.awt.*;
 import java.util.Arrays;
 import javax.swing.*;
 
-/** Headless scheduling and rendered parity checks. No game window. */
+/** Count changed message rows (not reconstructed headings), and verify scheduling and rendering. */
 public final class VerifyRefresh100 {
  static int checks;
  static void ok(boolean v,String message){if(!v)throw new AssertionError(message);checks++;}
@@ -15,7 +15,7 @@ public final class VerifyRefresh100 {
  static void flush()throws Exception{edt(()->{});}
  static String text(){StringBuilder s=new StringBuilder();for(Component c:panel.getComponents())if(c instanceof JTextArea t)s.append(t.getText()).append('\n');return s.toString();}
  public static void main(String[] args)throws Exception{
-  edt(()->{GameFonts.installDefaults();panel=new MissionPanel();panel.addContainerListener(new java.awt.event.ContainerAdapter(){public void componentAdded(java.awt.event.ContainerEvent e){if(e.getChild() instanceof JTextArea t && t.getText().equals("현재 목표"))refreshes++;}});first=GameState.newGame();
+  edt(()->{GameFonts.installDefaults();panel=new MissionPanel();panel.addContainerListener(new java.awt.event.ContainerAdapter(){public void componentAdded(java.awt.event.ContainerEvent e){if(e.getChild() instanceof JTextArea t && java.util.Set.of("before initialization","completed puzzle","only message","older","latest","loaded progress","next message","last message").contains(t.getText()))refreshes++;}});first=GameState.newGame();
    panel.setLastMessage("before initialization");ok(refreshes==0,"no premature render");panel.refresh(first);
    ok(text().contains("before initialization"),"message retained before first state");
    panel.setLastMessage("completed puzzle");panel.refresh(first);

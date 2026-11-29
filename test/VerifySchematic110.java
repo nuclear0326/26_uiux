@@ -23,7 +23,7 @@ public final class VerifySchematic110 {
  static void assemble(SchematicPuzzlePanel p){for(int piece=0;piece<9;piece++)for(int cell=0;cell<18;cell++)if(p.model.pieceAt(cell)==piece){move(p,cell,piece);break;}}
  static void conservation(SchematicPuzzle m){int[] counts=new int[9];for(int v:m.snapshot())if(v>=0)counts[v]++;for(int n:counts)ok(n==1,"exactly one copy of each piece");}
  static void image(SchematicPuzzlePanel p,int w,int h,Path path)throws Exception{var im=VerifyAccident94.paint(p,w,h);VerifyLogin102.bounds(p);VerifyPuzzleLayout106.textBounds(p);ok(p.status.getFontMetrics(p.status.getFont()).stringWidth(p.status.getText())<=p.status.getWidth(),"status fits");ImageIO.write(im,"png",path.toFile());}
- static GameState ready(){GameState s=VerifyAccident94.ready();s.complete("PZ021");return s;}
+ static GameState ready(){GameState s=VerifyAccident94.ready();s.complete("PZ021");for(String id:new String[]{"CASE","CELL","MODULE"})s.collect(id);s.complete("PZ010");timeescape.testutil.ExpandedProgress.beforeBlueprint(s);return s;}
  public static void main(String[] args)throws Exception{
   ok(GraphicsEnvironment.isHeadless(),"headless only");
   for(int from=0;from<18;from++)for(int to=0;to<18;to++){
@@ -71,12 +71,12 @@ public final class VerifySchematic110 {
    GameState expected=GameState.restore(ProgressCatalog.standard(),state.snapshot());expected.complete("PZ008");
    PuzzleRunner runner=new PuzzleRunner(Map.of("present",step->{int[] done={0};SchematicPuzzlePanel p=new SchematicPuzzlePanel(()->done[0]++,()->{});VerifyAccident94.paint(p,1000,820);assemble(p);ok(!state.done("PZ008")&&done[0]==0&&saves.get()==0,"no automatic commit before confirmation");p.verify();p.verify();ok(done[0]==1,"panel confirms once");return PuzzleResult.from(done[0]==1);}),()->state,()->true,step->{saves.incrementAndGet();pending.set(queue.saveAuto(state.snapshot(),true));});
    ok(runner.run("PZ008")==PuzzleRunner.Outcome.COMPLETED&&state.snapshot().equals(expected.snapshot()),"existing completion effects exactly preserved");
-   ok(state.done("PZ009")&&state.available("PZ010")&&state.has("DEVICE")&&state.has("USB")&&state.has("FAULT_REPORT")&&state.has("CASE"),"module unlocked; existing items unchanged; prototype retained without new rewards");
+   ok(state.done("PZ009")&&state.available("PZ028")&&state.has("DEVICE")&&state.has("USB")&&state.has("FAULT_REPORT")&&!state.has("CASE"),"coordinate stage unlocked; consumed initial materials remain consumed; existing rewards retained");
    runner.run("PZ008");ok(saves.get()==1,"one autosave, replay ignored");
   }catch(Exception e){throw new RuntimeException(e);}});
   pending.get().get(5,TimeUnit.SECONDS);queue.close();
   GameState loaded=new SaveSlots(disk.store(SaveSlots.Slot.AUTO).file().getParent(),ProgressCatalog.standard()).load(SaveSlots.Slot.AUTO).state();
-  ok(loaded.snapshot().equals(state.snapshot())&&loaded.done("PZ008")&&loaded.available("PZ010"),"reload retains completion and next step");
+  ok(loaded.snapshot().equals(state.snapshot())&&loaded.done("PZ008")&&loaded.available("PZ028"),"reload retains completion and next step");
   loaded.complete("PZ010");ok(loaded.has("DEVICE")&&!loaded.has("CASE")&&!loaded.has("CELL")&&!loaded.has("MODULE"),"original next-stage item reward and consumption intact");
   System.out.println("PASS "+checks+" schematic model/input/layout/lifecycle, original completion, autosave and reload checks. No game windows.");
  }

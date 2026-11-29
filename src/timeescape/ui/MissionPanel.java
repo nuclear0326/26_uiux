@@ -1,27 +1,50 @@
 package timeescape.ui;
-import java.awt.*;import javax.swing.*;import timeescape.core.GameState;import timeescape.model.Era;
-public final class MissionPanel extends JPanel {
+import timeescape.system.GameText;
+import java.awt.*;import javax.swing.*;import timeescape.core.GameState;
+public final class MissionPanel extends JPanel implements Scrollable {
  private String lastMessage="";private GameState state;
  private boolean messageRefreshPending;
- public MissionPanel(){setOpaque(false);setLayout(new BoxLayout(this,BoxLayout.Y_AXIS));}
+ private final NotebookContent content=new NotebookContent(this);
+ private int contentIndex;
+ public MissionPanel(){setOpaque(false);setLayout(new RecordLayout());}
+ /** Measure wrapped text at the actual viewport width before assigning its height. */
+ private final class RecordLayout implements LayoutManager {
+  public void addLayoutComponent(String name,Component c){}
+  public void removeLayoutComponent(Component c){}
+  private int width(){return getParent() instanceof JViewport v&&v.getWidth()>0?v.getWidth():Math.max(1,getWidth());}
+  private int height(Component c,int width){
+   if(c instanceof JTextArea t){if(t.getWidth()!=width)t.setSize(width,Math.max(1,t.getHeight()));return t.getPreferredSize().height;}
+   return Math.min(c.getPreferredSize().height,c.getMaximumSize().height);
+  }
+  public Dimension preferredLayoutSize(Container c){int w=width(),h=0;for(Component child:c.getComponents())h+=height(child,w);return new Dimension(w,h);}
+  public Dimension minimumLayoutSize(Container c){return new Dimension(1,1);}
+  public void layoutContainer(Container c){int y=0,w=c.getWidth();for(Component child:c.getComponents()){int h=height(child,w);child.setBounds(0,y,w,h);y+=h;}}
+ }
+ public Dimension getPreferredScrollableViewportSize(){return getPreferredSize();}
+ public int getScrollableUnitIncrement(Rectangle r,int orientation,int direction){return 24;}
+ public int getScrollableBlockIncrement(Rectangle r,int orientation,int direction){return Math.max(24,r.height-24);}
+ public boolean getScrollableTracksViewportWidth(){return true;}
+ public boolean getScrollableTracksViewportHeight(){return getParent() instanceof JViewport v&&getPreferredSize().height<v.getHeight();}
  // Coalesce message-only updates; a synchronous full refresh consumes this work.
  public void setLastMessage(String text){
+  if(java.util.Objects.equals(lastMessage,text))return;
   lastMessage=text;
   if(state==null||messageRefreshPending)return;
   messageRefreshPending=true;
   SwingUtilities.invokeLater(()->{if(messageRefreshPending){messageRefreshPending=false;refresh(state);}});
  }
- private void text(String value,int size){JTextArea t=NotebookStyle.text(value,size);t.setAlignmentX(LEFT_ALIGNMENT);t.setMaximumSize(new Dimension(Integer.MAX_VALUE,100));add(t);add(Box.createVerticalStrut(10));}
- private void line(){JSeparator s=new JSeparator();s.setForeground(NotebookStyle.LINE);s.setMaximumSize(new Dimension(Integer.MAX_VALUE,1));add(s);add(Box.createVerticalStrut(17));}
- private void card(String title,String next,int count,int total,boolean locked){text(title,18);text(next,15);String dots="";for(int i=0;i<total;i++)dots+=(i<count?"■":"□")+"  ";text(dots+"  "+count+" / "+total,15);line();}
- public void refresh(GameState state){messageRefreshPending=false;this.state=state;removeAll();text("현재 목표",18);
-  if(state.introPresent()||state.firstTravelComplete()){text(state.introGoal(),16);}
-  else if(state.era()==Era.PRESENT){text(!state.powered()?"벽면 배전함에서 전력을 복구하세요.":state.canDepart()?"보관함의 손목 장치로 과거에 이동하세요.":state.done("PZ021")?(state.done("PZ008")?state.deviceNext():"작업대에서 장치를 수리하세요."):state.usbComplete()?"PC 또는 보관함의 USB를 눌러 사고 로그를 분석하세요.":state.usbNext(),16);line();
-   for(var mission:state.catalog().missions()){card(String.format("%02d  %s",mission.order(),(state.prototypeFailed()?mission.id().equals("M_USB")?"사고 로그 확보 및 분석":"시간이동장치 수리":mission.title())),state.missionNext(mission.id()),state.missionCompletedCount(mission.id()),state.catalog().missionSteps(mission.id()).size(),state.missionLocked(mission.id()));}text(state.canDepart()?"과거 좌표 개방":"분석과 장치 수리 완료 후 과거로 이동 가능",15);
-  }else{text(state.isEscaped()?"탈출 완료":state.era()==Era.PAST?state.isWatchRepaired()?"손목 장치로 미래로 이동하세요.":state.hasSparePart()?"대체 부품을 선택하고 손목 장치를 수리하세요.":"황동 장치의 톱니바퀴를 수리하세요.":state.isCoreInstalled()?"손목 장치에서 최종 좌표를 입력하세요.":state.hasCorePart()?"손목 장치에 핵심 부품을 장착하세요.":"시간 실험 장치에서 전원 켜기 (임시)를 완료하세요.",16);}
-  if(!lastMessage.isBlank()){line();text("최근 기록",16);text(lastMessage,14);}add(Box.createVerticalGlue());
-  // BoxLayout shares an X alignment axis across text, separators and spacers.
-  // Center-aligned filler used to push left-aligned text halfway across the page.
-  for(Component child:getComponents())if(child instanceof JComponent component)component.setAlignmentX(LEFT_ALIGNMENT);
-  NotebookScale.apply(this,NotebookScale.of(this));revalidate();repaint();}
+ String latestRecord(){return lastMessage;}
+ private void text(String value,int size){
+  String key="text-"+contentIndex++;
+  content.add(content.reuse(key,java.util.List.of(value,size),()->{JTextArea t=NotebookStyle.text(value,size);NotebookWordWrap.apply(t);t.setAlignmentX(LEFT_ALIGNMENT);return t;}));
+  content.add(content.reuse("gap-"+contentIndex++,10,()->Box.createVerticalStrut(10)));
+ }
+ private void line(){
+  content.add(content.reuse("line-"+contentIndex++,1,()->{JSeparator s=new JSeparator();s.setForeground(NotebookStyle.LINE);s.setMaximumSize(new Dimension(Integer.MAX_VALUE,1));return s;}));
+  content.add(content.reuse("gap-"+contentIndex++,17,()->Box.createVerticalStrut(17)));
+ }
+ public void refresh(GameState state){messageRefreshPending=false;this.state=state;content.begin();contentIndex=0;text(GameText.get("notebook.001"),18);
+  text(state.introPresent()?state.introGoal():TimeTravelGuide.goal(state),16);
+  if(!lastMessage.isBlank()){line();text(GameText.get("notebook.002"),18);text(lastMessage,16);}content.add(content.reuse("glue",0,Box::createVerticalGlue));
+  content.finish();}
 }

@@ -12,6 +12,11 @@ public class VerifyVolume92 {
   var wf=GameAudio.class.getDeclaredField("audio");wf.setAccessible(true);var worker=(ScheduledThreadPoolExecutor)wf.get(audio);var open=GameAudio.class.getDeclaredMethod("openClip",String.class);open.setAccessible(true);var set=GameAudio.class.getDeclaredMethod("setGain",Clip.class,float.class);set.setAccessible(true);
   worker.submit(()->{try{for(String p:new String[]{"bgm/test.wav","ambience/test.wav","sfx/test.wav"})set.invoke(audio,open.invoke(audio,p),.5f);}catch(Exception e){throw new RuntimeException(e);}}).get();
   ok(Math.abs(clips.get("bgm/test.wav").gain.getValue()-20*Math.log10(.125))<.02,"bgm gain");ok(Math.abs(clips.get("ambience/test.wav").gain.getValue()-20*Math.log10(.25))<.02,"ambience gain");ok(clips.get("sfx/test.wav").mute.getValue(),"zero mutes without stopping clock");
-  settings.set(AudioSettings.Channel.SFX,75);audio.refreshVolumes();worker.submit(()->{}).get();ok(!clips.get("sfx/test.wav").mute.getValue()&&Math.abs(clips.get("sfx/test.wav").gain.getValue()-20*Math.log10(.375))<.02,"live unmute");ok(clips.values().stream().allMatch(f->f.starts==0),"volume does not restart clips");audio.shutdown();worker.awaitTermination(3,TimeUnit.SECONDS);System.out.println("PASS "+n+" persistence/category gain/live mute checks; fake audio only");
+  settings.set(AudioSettings.Channel.SFX,75);audio.refreshVolumes();worker.submit(()->{}).get();ok(!clips.get("sfx/test.wav").mute.getValue()&&Math.abs(clips.get("sfx/test.wav").gain.getValue()-20*Math.log10(.375))<.02,"live unmute");settings.set(AudioSettings.Channel.MASTER,40);audio.refreshVolumes();worker.submit(()->{}).get();
+  ok(Math.abs(clips.get("bgm/test.wav").gain.getValue()-20*Math.log10(.05))<.02,"master multiplies original BGM mix");
+  ok(Math.abs(clips.get("sfx/test.wav").gain.getValue()-20*Math.log10(.15))<.02,"master multiplies SFX without changing category");
+  settings.set(AudioSettings.Channel.MASTER,0);audio.refreshVolumes();worker.submit(()->{}).get();ok(clips.values().stream().allMatch(f->f.mute.getValue()),"master zero mutes every category");
+  settings.set(AudioSettings.Channel.MASTER,100);audio.refreshVolumes();worker.submit(()->{}).get();ok(!clips.get("bgm/test.wav").mute.getValue(),"master restores playback without restart");
+  ok(clips.values().stream().allMatch(f->f.starts==0),"volume does not restart clips");audio.shutdown();worker.awaitTermination(3,TimeUnit.SECONDS);System.out.println("PASS "+n+" persistence/category gain/live mute checks; fake audio only");
  }
 }

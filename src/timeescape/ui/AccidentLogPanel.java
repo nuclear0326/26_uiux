@@ -38,7 +38,7 @@ public final class AccidentLogPanel extends RepairPuzzlePanel {
  }
  void refreshRows(){Component old=((BorderLayout)content.getLayout()).getLayoutComponent(BorderLayout.CENTER);if(old!=null)content.remove(old);
   JPanel actions=new JPanel(new BorderLayout(0,10));actions.setOpaque(false);status.setFont(GameFonts.body(14));status.setForeground(LabTheme.MUTED);actions.add(status,BorderLayout.NORTH);action.setText(model.stage()==1?"순서 확인":"분석 완료");actions.add(PuzzleWorkspace.buttons(reset,action),BorderLayout.SOUTH);
-  content.add(PuzzleWorkspace.surface(board,model.stage()==1?"사고 기록을 발생 순서대로\n배치하세요.":"정상 기록과 비교해\n최초 이상을 찾으세요.",model.stage()==1?"기록을 드래그해 순서 변경\n밝은 선 위치에 놓기":"이상이 시작된 기록을 선택하고\n분석 완료를 누르세요.",actions,recordButton),BorderLayout.CENTER);revalidate();repaint();
+  content.add(PuzzleWorkspace.surface(board,model.stage()==1?"사고 기록을 복원하고\n최초의 이상을 찾으세요.":"정상 기록과 비교해\n최초 이상을 찾으세요.",model.stage()==1?"기록을 드래그해 순서를 맞춘 뒤,\n정상 로그와 비교하세요.":"이상이 시작된 기록을 선택하고\n분석 완료를 누르세요.",actions,recordButton),BorderLayout.CENTER);revalidate();repaint();
  }
  void cancelDrag(){source=-1;boundary=-1;pointer=null;board.repaint();}
  final class Board extends JPanel {
@@ -84,7 +84,7 @@ public final class AccidentLogPanel extends RepairPuzzlePanel {
  void openEvidence(){
   if(isFinished()||evidence.isVisible())return;
   cancelDrag();previousFocus=KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();disableContent(content);
-  evidence.setVisible(true);evidence.normal.requestFocusInWindow();repaint();
+  evidence.setVisible(true);evidence.dismiss.requestFocusInWindow();repaint();
  }
  private void disableContent(Container parent){for(Component c:parent.getComponents()){enabledBefore.put(c,c.isEnabled());c.setEnabled(false);if(c instanceof Container child)disableContent(child);}}
  void closeEvidence(){

@@ -2,7 +2,8 @@ import timeescape.puzzle.*;import timeescape.puzzle.present.*;import java.util.*
 public class VerifyPresentModels {
  static int checks;static void check(boolean b,String s){if(!b)throw new AssertionError(s);checks++;}
  static void compare(LegacyPresentPuzzleModel old,PresentPuzzle model){
-  check(old.id.equals(model.id())&&old.size()==model.size()&&(old.id.equals("PZ004")?model.title().equals("전원 켜기 (임시)"):old.title().equals(model.title()))&&old.instruction().equals(model.instruction())&&old.solved()==model.solved(),"metadata/result "+old.id);
+  String instruction=old.id.equals("PZ010")?"교체 모듈을 조립해 과거 이동 기능을 복구하세요. 모듈을 회전해 접점과 소켓의 방향을 맞추세요.":old.instruction();
+  check(old.id.equals(model.id())&&old.size()==model.size()&&(old.id.equals("PZ004")?model.title().equals("전원 켜기 (임시)"):old.title().equals(model.title()))&&instruction.equals(model.instruction())&&old.solved()==model.solved(),"metadata/result "+old.id);
   for(int i=0;i<old.size();i++)check(old.value(i)==model.value(i)&&old.label(i).equals(model.label(i)),"control "+old.id+":"+i);
   if(model instanceof PowerDistributionPuzzle p)check(old.power()==p.power()&&model.status().equals("출력 "+old.power()+" / 16  ·  필요한 회로만 연결하세요."),"power/status");
  }

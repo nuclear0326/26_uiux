@@ -37,7 +37,7 @@ public final class VerifyDialogue {
             hud.showDialogue(opening);check(hud.dialogue.isVisible()&&!hud.noteButton.isEnabled(),"opening visible and HUD disabled");
             hud.openNotebook("inventory");hud.openGameMenu();hud.openHelp();
             check(!hud.notebook.isVisible()&&!hud.gameMenu.isVisible(),"other overlays blocked");
-            hud.showMessage("hidden toast");check(!hud.toast.isVisible(),"no competing notification");
+            hud.showMessage("연구 기록 안내");check(hud.dialogue.currentText().equals(opening.getFirst()),"routine record does not replace story");
             hud.dialogue.revealAll();render(hud,1500,880,dir.resolve("opening.png"));render(hud,1020,650,dir.resolve("opening-small.png"));
             hud.dialogue.getActionMap().get("next").actionPerformed(null);check(hud.dialogue.currentText().equals(opening.get(1)),"keyboard advance");
             hud.dialogue.revealAll();render(hud,1500,880,dir.resolve("opening-box.png"));

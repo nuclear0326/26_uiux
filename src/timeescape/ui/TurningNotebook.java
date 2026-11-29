@@ -5,6 +5,9 @@ import javax.swing.*;
 
 /** The complete paper sheet, including title, tabs, content and outer edge, turns together. */
 final class TurningNotebook extends NotebookStyle.Paper {
+    private final java.util.function.Consumer<String> sound;
+    TurningNotebook(){this(effect->timeescape.system.GameAudio.get().play(effect));}
+    TurningNotebook(java.util.function.Consumer<String> sound){this.sound=java.util.Objects.requireNonNull(sound);}
     private BufferedImage before,after;
     private float progress=1;
     private boolean reverse;
@@ -18,7 +21,7 @@ final class TurningNotebook extends NotebookStyle.Paper {
         finishTurn();
         BufferedImage old=animate&&getWidth()>0&&getHeight()>0?capture():null;
         change.run();layoutTree(this);
-        if(old!=null){BufferedImage next=capture();before=old;after=next;reverse=backwards;progress=0;started=System.nanoTime();turnTimer.start();}
+        if(old!=null){BufferedImage next=capture();before=old;after=next;reverse=backwards;progress=0;started=System.nanoTime();turnTimer.start();sound.accept("notebook_turn");}
         repaint();
     }
     private static void layoutTree(Container c){c.doLayout();for(Component child:c.getComponents())if(child instanceof Container n)layoutTree(n);}

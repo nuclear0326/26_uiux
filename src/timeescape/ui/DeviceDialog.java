@@ -20,8 +20,15 @@ public final class DeviceDialog extends JDialog {
             GameScenePanel scene=DevicePanel.findScene(root);if(scene!=null)header=SwingUtilities.convertPoint(scene,0,0,root).y;
         }else{background=new BufferedImage(900,650,BufferedImage.TYPE_INT_RGB);setSize(900,650);setLocationRelativeTo(owner);}
         actions=new DeviceActions(state,selected,this::dispose,changed,intro);
-        DevicePanel content=new DevicePanel(background,header,actions,this::dispose);setContentPane(content);setCursor(GameCursors.normal());
-        addWindowListener(new WindowAdapter(){@Override public void windowOpened(WindowEvent e){content.close.requestFocusInWindow();}});
+        JComponent content;
+        JButton focus;
+        if(state.introPresent() || state.firstTravelComplete()){
+            DevicePanel panel=new DevicePanel(background,header,actions,this::dispose);content=panel;focus=panel.close;
+        }else{
+            TimeTravelPanel panel=new TimeTravelPanel(background,header,actions,this::dispose);content=panel;focus=panel.cancel;
+        }
+        setContentPane(content);setCursor(GameCursors.normal());
+        addWindowListener(new WindowAdapter(){@Override public void windowOpened(WindowEvent e){focus.requestFocusInWindow();}});
     }
     @Override public void dispose(){if(actions!=null)actions.cancel();super.dispose();}
 }

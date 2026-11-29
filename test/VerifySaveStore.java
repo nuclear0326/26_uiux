@@ -17,7 +17,7 @@ public class VerifySaveStore {
     }
     static void prepare(GameState s) {
         s.complete("PZ004");s.complete("ACT_GET_CIPHER");s.complete("PZ006");s.completeDiagnosis();s.collect("USB");s.complete("PZ007");s.complete("PZ021");
-        s.complete("PZ008");s.collect("CASE");s.collect("CELL");s.collect("MODULE");s.complete("PZ010");s.complete("PZ011");
+        s.collect("CASE");s.collect("CELL");s.collect("MODULE");s.complete("PZ010");timeescape.testutil.ExpandedProgress.coordinates(s);
     }
     static void ioFailure(IORunnable action) throws Exception {
         try { action.run(); } catch(IOException expected) {checks++;return;}
@@ -35,15 +35,15 @@ public class VerifySaveStore {
         if(args.length==2) {
             Path dir=Path.of(args[1]);
             if(args[0].equals("--write")) {
-                GameState s=new GameState();prepare(s);s.moveToPast();s.collectSparePart();store(dir).save(s.snapshot());
+                GameState s=new GameState();prepare(s);s.moveToPast();s.collectSparePart();timeescape.testutil.ExpandedProgress.archive(s);store(dir).save(s.snapshot());
             } else {
                 GameState s=store(dir).load().orElseThrow().state();
                 if(!s.roomId().equals("past_1")||!s.hasSparePart()||!s.has("USB")||!s.powered())throw new AssertionError("Restart lost state");
-                s.repairWatch();s.moveToFuture();s.collectCorePart();s.installCorePart();s.escape();store(dir).save(s.snapshot());
+                timeescape.testutil.ExpandedProgress.repair(s);s.moveToFuture();timeescape.testutil.ExpandedProgress.core(s);s.installCorePart();s.escape();store(dir).save(s.snapshot());
             }
             return;
         }
-        Path root=Files.createTempDirectory(timeescape.testutil.ArtifactPaths.output("v54-release-tests"),"save-tests-");
+        Path root=Files.createTempDirectory(Files.createDirectories(timeescape.testutil.ArtifactPaths.output("v54-release-tests")),"save-tests-");
         Path path=root.resolve("roundtrip");SaveStore disk=store(path);
         check(disk.load().isEmpty()&&!Files.exists(path),"missing save does not create an empty run");
         GameState s=checkpoint(new GameState(),path);
@@ -51,15 +51,15 @@ public class VerifySaveStore {
         s.complete("ACT_GET_CIPHER");s.complete("PZ006");s=checkpoint(s,path);s.completeDiagnosis();s=checkpoint(s,path);
         check(!s.usbComplete(),"unfinished USB mission stays unfinished");
         s.collect("USB");s=checkpoint(s,path);s.complete("PZ007");s.complete("PZ021");s=checkpoint(s,path);
-        s.complete("PZ008");s.collect("CASE");s.collect("CELL");s=checkpoint(s,path);
+        s.collect("CASE");s.collect("CELL");s=checkpoint(s,path);
         check(!s.done("PZ009"),"partial item collection retained without premature completion");
         s.collect("MODULE");s=checkpoint(s,path);s.complete("PZ010");s=checkpoint(s,path);
         check(!s.has("CASE")&&s.has("DEVICE"),"consumed materials not restored");
         var afterAssembly=s.snapshot();s.complete("PZ010");check(afterAssembly.equals(s.snapshot()),"reload never regrants a reward");
-        s.complete("PZ011");s=checkpoint(s,path);check(s.roomUnlocked("past_1"),"opened room persists");
-        s.moveToPast();s=checkpoint(s,path);s.collectSparePart();s=checkpoint(s,path);
-        s.repairWatch();s=checkpoint(s,path);check(!s.hasSparePart()&&s.roomUnlocked("future_1"),"repair consumption and future unlock persist");
-        s.moveToFuture();s=checkpoint(s,path);s.collectCorePart();s=checkpoint(s,path);
+        timeescape.testutil.ExpandedProgress.coordinates(s);s=checkpoint(s,path);check(s.roomUnlocked("past_1"),"opened room persists");
+        s.moveToPast();s=checkpoint(s,path);s.collectSparePart();timeescape.testutil.ExpandedProgress.archive(s);s=checkpoint(s,path);
+        timeescape.testutil.ExpandedProgress.repair(s);s=checkpoint(s,path);check(!s.hasSparePart()&&s.roomUnlocked("future_1"),"repair consumption and future unlock persist");
+        s.moveToFuture();s=checkpoint(s,path);timeescape.testutil.ExpandedProgress.core(s);s=checkpoint(s,path);
         s.installCorePart();s=checkpoint(s,path);s.escape();s=checkpoint(s,path);
         check(s.isEscaped()&&s.has("USB")&&!s.hasCorePart(),"ending snapshot complete");
         try(var files=Files.list(path)) { check(files.noneMatch(p->p.toString().endsWith(".tmp")),"temporary files cleaned"); }

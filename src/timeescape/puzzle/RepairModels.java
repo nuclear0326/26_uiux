@@ -70,6 +70,10 @@ public final class RepairModels {
             }
             return -1;
         }
+        public boolean truncateAt(int i,Point cell){
+            var path=paths.get(i);int index=path.indexOf(cell);if(index<0)return false;
+            path.subList(index+1,path.size()).clear();return true;
+        }
         public void begin(int i){paths.get(i).clear();paths.get(i).add(start(i));}
         public boolean step(int i,Point p){
             var path=paths.get(i);if(path.isEmpty()||blocked(p.x,p.y))return false;

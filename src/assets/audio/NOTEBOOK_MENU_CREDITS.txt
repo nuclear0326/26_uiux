@@ -1,0 +1,13 @@
+Notebook page turn: Page_Turn_18.wav by Koops
+Source: https://freesound.org/people/Koops/sounds/20252/
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Author attribution required. Retain this notice in distributed assets/credits.
+Acquired public HQ MP3 preview: https://cdn.freesound.org/previews/20/20252_29508-hq.mp3
+Approved as candidate B4 by user on 2026-11-29 (KST).
+Conversion: HQ MP3 decoded to 44.1 kHz PCM16 WAV for Java playback.
+No speed, pitch, EQ, gain, trim or fade changes. Full duration preserved.
+Original WAV not downloaded; do not describe this as lossless original recording.
+Menu open: existing ui_click.wav (E2), unchanged.
+Menu close: existing file_select.wav (E3), unchanged.
+Both reuse the existing GameAudio SFX and MASTER volume controls.

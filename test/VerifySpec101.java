@@ -15,7 +15,7 @@ public final class VerifySpec101 {
   ok(s.canCollect("USB"),"USB still obtainable before analysis");s.collect("USB");s.complete("ACT_GET_CIPHER");s.complete("PZ006");s.complete("PZ001");s.complete("PZ007");
   ok(!s.canCollect("CASE"),"copy alone does not unlock materials");s.complete("PZ021");
   for(String id:List.of("CASE","CELL","MODULE")){ok(s.canCollect(id)&&InteractionHint.of(s,id)==InteractionHint.READY,"analysis unlocks pickup and hint");s.collect(id);}
-  var snapshot=s.snapshot();ok(GameState.restore(ProgressCatalog.standard(),snapshot).snapshot().equals(snapshot),"save roundtrip unchanged");s.complete("PZ008");s.complete("PZ010");s.complete("PZ011");ok(s.canDepart(),"full repair still works");
+  var snapshot=s.snapshot();ok(GameState.restore(ProgressCatalog.standard(),snapshot).snapshot().equals(snapshot),"save roundtrip unchanged");s.complete("PZ010");timeescape.testutil.ExpandedProgress.coordinates(s);ok(s.canDepart(),"full repair still works");
   var old=GameState.restore(ProgressCatalog.standard(),new GameState.Snapshot(2,"present_1",Set.of("PZ004","PZ008"),Set.of("CASE"),Set.of("power_restored"),Set.of("present_1"),Set.of("CASE")));
   ok(old.has("CASE")&&old.isItemUnread("CASE")&&old.canCollect("CELL"),"old owned items and repair preserved");
   SwingUtilities.invokeAndWait(()->{try{

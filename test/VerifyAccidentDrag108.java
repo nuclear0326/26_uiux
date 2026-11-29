@@ -67,18 +67,18 @@ public final class VerifyAccidentDrag108 {
    ok(cancelRunner.run("PZ021")==PuzzleRunner.Outcome.CANCELLED&&state.snapshot().equals(before),"leaving after ordering changes no progress");
    ok(!disk.store(SaveSlots.Slot.AUTO).exists(),"partial analysis creates no save file");
    PuzzleRunner runner=new PuzzleRunner(Map.of("log_analysis",step->{
-    int[] done={0};AccidentLogPanel p=new AccidentLogPanel(()->done[0]++,()->{});VerifyAccident94.paint(p,1000,820);p.openEvidence();p.evidence.incident.doClick(0);p.closeEvidence();order(p);p.action.doClick(0);p.openEvidence();p.evidence.normal.doClick(0);p.closeEvidence();
+    int[] done={0};AccidentLogPanel p=new AccidentLogPanel(()->done[0]++,()->{});VerifyAccident94.paint(p,1000,820);p.openEvidence();p.closeEvidence();order(p);p.action.doClick(0);p.openEvidence();p.closeEvidence();
     ok(done[0]==0&&!state.has("FAULT_REPORT")&&!state.done("PZ021")&&!state.available("PZ008")&&saves.get()==0,"drag ordering gives no reward unlock or save");
     VerifyAccident94.paint(p,1000,820);click(p,3);p.action.doClick(0);ok(done[0]==0&&saves.get()==0,"wrong comparison no completion");
     click(p,2);p.action.doClick(0);p.action.doClick(0);ok(done[0]==1,"panel completion once");return PuzzleResult.from(done[0]==1);
    }),()->state,()->true,step->{saves.incrementAndGet();pending.set(queue.saveAuto(state.snapshot(),true));});
    ok(runner.run("PZ021")==PuzzleRunner.Outcome.COMPLETED,"real panel final completion committed by runner");
-   ok(state.done("PZ021")&&state.has("FAULT_REPORT")&&state.has("USB")&&state.available("PZ008")&&saves.get()==1,"report USB repair and one autosave");
+   ok(state.done("PZ021")&&state.has("FAULT_REPORT")&&state.has("USB")&&state.canCollect("CASE")&&!state.available("PZ008")&&saves.get()==1,"report USB repair and one autosave");
    runner.run("PZ021");ok(saves.get()==1,"repeat runner no duplicate reward save");
   }catch(Exception e){throw new RuntimeException(e);}});
   pending.get().get(5,TimeUnit.SECONDS);queue.close();
   SaveSlots reopened=new SaveSlots(disk.store(SaveSlots.Slot.AUTO).file().getParent(),ProgressCatalog.standard());GameState loaded=reopened.load(SaveSlots.Slot.AUTO).state();
-  ok(loaded.snapshot().equals(state.snapshot())&&loaded.done("PZ021")&&loaded.has("FAULT_REPORT")&&loaded.available("PZ008"),"fresh load retains completion report repair unlock");
+  ok(loaded.snapshot().equals(state.snapshot())&&loaded.done("PZ021")&&loaded.has("FAULT_REPORT")&&loaded.canCollect("CASE")&&!loaded.available("PZ008"),"fresh load retains completion report repair unlock");
   System.out.println("PASS "+checks+" real panel drag, cancellation, two-stage completion, runner rewards, autosave and reload checks; no game windows.");
  }
 }

@@ -38,11 +38,28 @@ import timeescape.system.ImageAssets;
  * 별도 이미지 오브젝트가 없어도 원본 배경을 바꾸지 않는다.
  */
 public final class GameScenePanel extends JPanel {
+    private final SceneRepaintGate effectRepaint = new SceneRepaintGate(this::repaint);
     private static final int IMAGE_W = 1920;
     private static final int IMAGE_H = 1080;
     private final timeescape.system.ScaledBackground backgroundCache = new timeescape.system.ScaledBackground();
     private final timeescape.system.ScaledBackground offBackgroundCache = new timeescape.system.ScaledBackground();
     private final LabWindowWeather windowWeather;
+    private final BackgroundMotion backgroundMotion = new BackgroundMotion();
+    private final Timer backgroundMotionTimer = new Timer(42, e -> updateBackgroundMotion());
+    private long backgroundMotionTick;
+    private double backgroundMotionSeconds;
+    private void syncBackgroundMotion() {
+        if(isShowing() && !inputBlocked) {
+            if(!backgroundMotionTimer.isRunning()) { backgroundMotionTick=System.nanoTime(); backgroundMotionTimer.start(); }
+        } else { backgroundMotionTimer.stop(); backgroundMotionTick=0; }
+    }
+    private void updateBackgroundMotion() {
+        if(!isShowing() || inputBlocked) { syncBackgroundMotion(); return; }
+        long now=System.nanoTime();
+        backgroundMotionSeconds+=Math.min(.1,(now-backgroundMotionTick)/1_000_000_000.0);
+        backgroundMotionTick=now;effectRepaint.request();
+    }
+
     private final Timer weatherTimer = new Timer(33, e -> updateWeather());
     private long weatherTick;
     private double weatherSeconds, lightningAt=-100, nextLightning=12, thunderDue=-1;
@@ -66,20 +83,22 @@ public final class GameScenePanel extends JPanel {
         if(thunderDue>=0 && weatherSeconds>=thunderDue) {
             thunderDue=-1; timeescape.system.GameAudio.get().play("menu_thunder");
         }
-        repaint();
+        effectRepaint.request();
     }
     private boolean powered;
     private boolean inputBlocked;
-    public void setInputBlocked(boolean value){inputBlocked=value;if(value)clearHighlights();}
+    public void setInputBlocked(boolean value){inputBlocked=value;if(value)clearHighlights();syncBackgroundMotion();}
     private float lightLevel;
-    private long lightStarted;
+    private final PowerRestorationPlayback powerPlayback;
     private final Timer lightingTimer = new Timer(33, e -> updateLighting());
     public void setPowered(boolean value) {
         if (powered == value) return;
         powered = value;
         lightingTimer.stop();
+        powerPlayback.cancel();
         lightLevel = 0;
-        if (value) { lightStarted = System.nanoTime(); lightingTimer.start(); }
+        if (value && era==Era.PRESENT) { powerPlayback.start();lightingTimer.start(); }
+        else if(value)lightLevel=1;
         repaint();
     }
     /** Resume an already-restored room without replaying its power-on cutscene. */
@@ -89,13 +108,14 @@ public final class GameScenePanel extends JPanel {
         repaint();
     }
     private void updateLighting() {
-        double seconds = (System.nanoTime() - lightStarted) / 1_000_000_000.0;
+        double seconds = powerPlayback.seconds();
         lightLevel = timeescape.system.PowerRestoration.level(seconds);
-        if (seconds >= timeescape.system.PowerRestoration.DURATION) lightingTimer.stop();
-        repaint();
+        if (seconds >= timeescape.system.PowerRestoration.DURATION) finishLighting();
+        effectRepaint.request();
     }
     private void finishLighting() {
         lightingTimer.stop();
+        powerPlayback.cancel();
         lightLevel = powered ? 1 : 0;
     }
     private Era era = Era.PAST;
@@ -127,8 +147,8 @@ public final class GameScenePanel extends JPanel {
             m.setColor(Color.WHITE);
             // Gentle feather outside each object; the core retains its actual lighting.
             for (Hotspot h : HotspotCatalog.of(era)) {
-                if(hint(h)==timeescape.scene.InteractionHint.NONE)continue;
-                for (int width=52;width>=2;width-=2) {
+                if(!hint(h).retainsLight(era))continue;
+                for (int width=h.id().equals("PAST_BOOKSHELF")?10:52;width>=2;width-=2) {
                     m.setComposite(java.awt.AlphaComposite.DstOut.derive(.10f));
                     m.setStroke(new BasicStroke(width,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
                     m.draw(h.shape());
@@ -164,8 +184,9 @@ public final class GameScenePanel extends JPanel {
     }
 
     @Override public void addNotify() {
+        effectRepaint.frameStarted();
         super.addNotify();
-        syncWeather();
+        syncWeather();syncBackgroundMotion();
         KeyboardFocusManager.getCurrentKeyboardFocusManager()
             .addPropertyChangeListener("focusedWindow", windowFocusListener);
     }
@@ -178,11 +199,17 @@ public final class GameScenePanel extends JPanel {
         backgroundCache.clear();
         offBackgroundCache.clear();
         weatherTimer.stop(); weatherTick=0; thunderDue=-1;
+        backgroundMotionTimer.stop();backgroundMotionTick=0;backgroundMotion.clear();
+        effectRepaint.frameStarted();
         super.removeNotify();
     }
 
     public GameScenePanel(Consumer<String> onHotspotClick) { this(onHotspotClick,new LabWindowWeather()); }
     GameScenePanel(Consumer<String> onHotspotClick,LabWindowWeather weather) {
+        this(onHotspotClick,weather,new PowerRestorationPlayback());
+    }
+    GameScenePanel(Consumer<String> onHotspotClick,LabWindowWeather weather,PowerRestorationPlayback playback) {
+        this.powerPlayback=java.util.Objects.requireNonNull(playback);
         this.windowWeather=java.util.Objects.requireNonNull(weather);
         this.onHotspotClick = onHotspotClick;
         setBackground(new Color(8, 11, 16));
@@ -200,13 +227,13 @@ public final class GameScenePanel extends JPanel {
                 if (target == 0f) fadingZone = null;
                 if (!revealHeld && revealContrast == 0f && hovered == null) ((Timer) e.getSource()).stop();
             }
-            repaint();
+            effectRepaint.request();
         });
 
         addHierarchyListener(e -> {
             if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0) {
-                syncWeather();
-                if(!isShowing()) { clearHighlights(); finishLighting(); }
+                syncWeather();syncBackgroundMotion();
+                if(!isShowing()) { clearHighlights(); finishLighting(); effectRepaint.frameStarted(); }
             }
         });
         MouseAdapter mouse = new MouseAdapter() {
@@ -298,9 +325,6 @@ public final class GameScenePanel extends JPanel {
         return null;
     }
 
-    /** 원형 코어 / 모서리가 둥근 작은 부품 / CRT 화면: 각각 대상에 맞춰 빛난다. */
-    private Shape glowShape(Hotspot h) { return h.shape(); }
-
     private Color glowColor() {
         return switch (era) {
             case PAST -> new Color(255, 204, 121);
@@ -351,6 +375,7 @@ public final class GameScenePanel extends JPanel {
         g.drawString(h.label(), x + 12, y + 7 + fm.getAscent());
     }
     @Override protected void paintComponent(Graphics g) {
+        effectRepaint.frameStarted();
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
@@ -375,6 +400,7 @@ public final class GameScenePanel extends JPanel {
         overlay.translate(r.x, r.y);
         overlay.scale(r.width / (double) IMAGE_W, r.height / (double) IMAGE_H);
         overlay.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        backgroundMotion.draw(overlay,era,backgroundMotionSeconds,lightLevel);
         if(era==Era.PRESENT) windowWeather.draw(overlay,weatherSeconds,weatherSeconds-lightningAt,lightLevel);
         paintContrast(overlay);
         if (revealContrast > 0) {

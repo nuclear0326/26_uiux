@@ -21,7 +21,7 @@ public final class VerifyModule111 {
  static void click(ModuleAssemblyPanel p,int index){JButton b=p.board.parts[index];Point at=new Point(b.getWidth()/2,b.getHeight()/2);mouse(b,MouseEvent.MOUSE_PRESSED,1,at);mouse(b,MouseEvent.MOUSE_RELEASED,1,at);}
  static void align(ModuleAssemblyPanel p){for(int i=0;i<3;i++)while(p.model.value(i)!=i)click(p,i);}
  static void image(ModuleAssemblyPanel p,int w,int h,Path path)throws Exception{var im=VerifyAccident94.paint(p,w,h);VerifyLogin102.bounds(p);VerifyPuzzleLayout106.textBounds(p);ok(p.status.getFontMetrics(p.status.getFont()).stringWidth(p.status.getText())<=p.status.getWidth(),"status text fits");ImageIO.write(im,"png",path.toFile());}
- static GameState ready(){GameState s=VerifyAccident94.ready();s.complete("PZ021");s.complete("PZ008");for(String item:new String[]{"CASE","CELL","MODULE"})s.collect(item);return s;}
+ static GameState ready(){GameState s=VerifyAccident94.ready();s.complete("PZ021");for(String item:new String[]{"CASE","CELL","MODULE"})s.collect(item);return s;}
  public static void main(String[] args)throws Exception{
   ok(GraphicsEnvironment.isHeadless(),"no desktop windows");Path out=timeescape.testutil.ArtifactPaths.output("v111-preview");Files.createDirectories(out);
   SaveSlots disk=new SaveSlots(Files.createTempDirectory("module111-save"),ProgressCatalog.standard());SaveQueue queue=new SaveQueue(disk);AtomicInteger saves=new AtomicInteger();AtomicReference<CompletableFuture<Void>> pending=new AtomicReference<>();GameState state=ready();
@@ -56,11 +56,11 @@ public final class VerifyModule111 {
    GameState expected=GameState.restore(ProgressCatalog.standard(),before);expected.complete("PZ010");
    PuzzleRunner runner=new PuzzleRunner(Map.of("present",step->{int[] done={0};ModuleAssemblyPanel p=new ModuleAssemblyPanel(()->done[0]++,()->{});VerifyAccident94.paint(p,1000,820);p.verify();align(p);ok(done[0]==0&&state.snapshot().equals(before)&&saves.get()==0,"correct placement only has no reward or save");p.action.doClick(0);p.verify();ok(done[0]==1,"confirm callback exactly once");return PuzzleResult.from(done[0]==1);}),()->state,()->true,step->{saves.incrementAndGet();pending.set(queue.saveAuto(state.snapshot(),true));});
    ok(runner.run("PZ010")==PuzzleRunner.Outcome.COMPLETED&&state.snapshot().equals(expected.snapshot()),"exact existing completion effects");
-   ok(state.done("PZ010")&&state.has("DEVICE")&&!state.has("CASE")&&!state.has("CELL")&&!state.has("MODULE")&&state.available("PZ011")&&state.has("USB")&&state.has("FAULT_REPORT"),"original consumption, device reward, next step and retained items");
+   ok(state.done("PZ010")&&state.has("DEVICE")&&!state.has("CASE")&&!state.has("CELL")&&!state.has("MODULE")&&state.canDepart()&&!state.available("PZ011")&&state.has("USB")&&state.has("FAULT_REPORT"),"original consumption, device reward, next step and retained items");
    runner.run("PZ010");ok(saves.get()==1,"single autosave");
   }catch(Exception e){throw new RuntimeException(e);}});
   pending.get().get(5,TimeUnit.SECONDS);queue.close();
-  GameState loaded=new SaveSlots(disk.store(SaveSlots.Slot.AUTO).file().getParent(),ProgressCatalog.standard()).load(SaveSlots.Slot.AUTO).state();ok(loaded.snapshot().equals(state.snapshot())&&loaded.available("PZ011")&&loaded.has("DEVICE")&&!loaded.has("MODULE"),"reload preserves completion, consumed items and next step");
+  GameState loaded=new SaveSlots(disk.store(SaveSlots.Slot.AUTO).file().getParent(),ProgressCatalog.standard()).load(SaveSlots.Slot.AUTO).state();ok(loaded.snapshot().equals(state.snapshot())&&loaded.canDepart()&&!loaded.available("PZ011")&&loaded.has("DEVICE")&&!loaded.has("MODULE"),"reload preserves completion, consumed items and next step");
   PuzzleRunner already=new PuzzleRunner(Map.of("present",step->{throw new AssertionError("completed puzzle reopened");}),()->loaded,()->true,step->{throw new AssertionError("duplicate save");});ok(already.run("PZ010")==PuzzleRunner.Outcome.IGNORED,"completed saved progress not reset");
   System.out.println("PASS "+checks+" unchanged model, click/keyboard-button actions, reset, layout, one-shot lifecycle, original reward/consumption, autosave and reload checks; no game windows.");
  }

@@ -1,0 +1,15 @@
+package timeescape.ui;
+import java.awt.*;import java.awt.event.*;import java.awt.geom.Path2D;import java.awt.image.BufferedImage;import java.nio.file.*;import javax.imageio.ImageIO;import javax.swing.*;
+/** Offscreen recording of the actual production panel and mouse input. */
+public final class PreviewTimeLink138 {
+ static Path out;static int frame,completed;static Point cursor;static TimeLinkPanel panel;
+ static void emit(int n)throws Exception{
+  BufferedImage im=VerifyArchiveLock133.paint(panel,1400,980);
+  if(cursor!=null){Graphics2D g=im.createGraphics();LabTheme.quality(g);g.translate(cursor.x,cursor.y);Path2D p=new Path2D.Double();p.moveTo(0,0);p.lineTo(0,23);p.lineTo(7,18);p.lineTo(12,28);p.lineTo(17,25);p.lineTo(12,16);p.lineTo(22,15);p.closePath();g.setColor(new Color(5,10,12));g.setStroke(new BasicStroke(4));g.draw(p);g.setColor(new Color(240,236,218));g.fill(p);g.dispose();}
+  BufferedImage scaled=new BufferedImage(1120,784,BufferedImage.TYPE_INT_RGB);Graphics2D g=scaled.createGraphics();g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);g.drawImage(im,0,0,1120,784,null);g.dispose();for(int i=0;i<n;i++)ImageIO.write(scaled,"png",out.resolve(String.format("%04d.png",frame++)).toFile());
+ }
+ static void pointer(double x,double y){cursor=SwingUtilities.convertPoint(panel.board,panel.board.screen(x,y),panel);}
+ static void drag(int chip,int target)throws Exception{int old=panel.model.slotOf(chip);Rectangle a=old<0?TimeLinkPanel.trayRect(chip):TimeLinkPanel.slotRect(old),b=TimeLinkPanel.slotRect(target);double x=a.getCenterX(),y=a.getCenterY();pointer(x,y);emit(2);VerifyTimeLink138.event(panel,MouseEvent.MOUSE_PRESSED,x,y);for(int i=0;i<=12;i++){double t=i/12.;t=t*t*(3-2*t);double xx=x+(b.getCenterX()-x)*t,yy=y+(b.getCenterY()-y)*t;VerifyTimeLink138.event(panel,MouseEvent.MOUSE_DRAGGED,xx,yy);pointer(xx,yy);emit(1);}VerifyTimeLink138.event(panel,MouseEvent.MOUSE_RELEASED,b.getCenterX(),b.getCenterY());emit(4);}
+ static void press(JButton b)throws Exception{cursor=SwingUtilities.convertPoint(b,b.getWidth()/2,b.getHeight()/2,panel);emit(3);b.doClick(0);emit(4);}
+ public static void main(String[] args)throws Exception{if(!GraphicsEnvironment.isHeadless())throw new IllegalStateException();out=Path.of(args[0]);Files.createDirectories(out);SwingUtilities.invokeAndWait(()->{try{GameFonts.installDefaults();panel=new TimeLinkPanel(()->completed++,()->{});emit(16);press(panel.reference);cursor=null;emit(38);press(panel.reference);drag(2,0);drag(5,1);drag(1,2);press(panel.reference);cursor=null;emit(18);press(panel.reference);drag(3,3);drag(4,4);drag(6,5);cursor=null;emit(10);ImageIO.write(VerifyArchiveLock133.paint(panel,1400,980),"png",out.getParent().resolve("placed.png").toFile());press(panel.check);cursor=null;emit(32);if(completed!=1||!panel.accepted)throw new AssertionError("completion callback");ImageIO.write(VerifyArchiveLock133.paint(panel,1400,980),"png",out.getParent().resolve("completed.png").toFile());System.out.println(frame+" production panel frames, one completion, no game window.");}catch(Exception e){throw new RuntimeException(e);}});}
+}

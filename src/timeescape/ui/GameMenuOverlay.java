@@ -20,7 +20,7 @@ final class GameMenuOverlay extends JPanel {
     private final JLabel newGameMessage=new JLabel("<html><div style='text-align:center'>새 게임을 시작하면 자동저장이 초기화됩니다.<br>저장소 1~4는 그대로 유지됩니다.</div></html>",SwingConstants.CENTER);
     final HelpContent helpContent=new HelpContent();
     final AudioSettingsPanel audioSettings=new AudioSettingsPanel();
-    final MenuCheckBox introCheck=new MenuCheckBox("시작 연출");
+    final MenuCheckBox introCheck=new MenuCheckBox("시작연출을 사용하시겠습니까?");
     private Supplier<java.util.List<timeescape.system.SaveSlots.Summary>> slots=java.util.List::of;
     private Predicate<timeescape.system.SaveSlots.Slot> saveSlot=slot->false,loadSlot=slot->false;
     private java.util.function.Supplier<java.util.concurrent.CompletableFuture<java.util.List<timeescape.system.SaveSlots.Summary>>> asyncSlots;
@@ -77,11 +77,11 @@ final class GameMenuOverlay extends JPanel {
             String detail=(String)getClientProperty("detail"),time=(String)getClientProperty("time");
             if(detail==null)g.drawString(getText(),(getWidth()-fm.stringWidth(getText()))/2,(getHeight()-fm.getHeight())/2+fm.getAscent());
             else{
-                int top=(getHeight()-62)/2;
-                g.drawString(getText(),(getWidth()-fm.stringWidth(getText()))/2,top+24);
-                g.setFont(GameFonts.body(14));g.setColor(isEnabled()?new Color(183,177,164):new Color(120,118,112));
-                g.drawString(detail,(getWidth()-g.getFontMetrics().stringWidth(detail))/2,top+43);
-                if(time!=null)g.drawString(time,(getWidth()-g.getFontMetrics().stringWidth(time))/2,top+61);
+                int top=(getHeight()-scaled(62))/2;
+                g.drawString(getText(),(getWidth()-fm.stringWidth(getText()))/2,top+scaled(24));
+                g.setFont(GameFonts.body((float)(14*uiScale)));g.setColor(isEnabled()?new Color(183,177,164):new Color(120,118,112));
+                g.drawString(detail,(getWidth()-g.getFontMetrics().stringWidth(detail))/2,top+scaled(43));
+                if(time!=null)g.drawString(time,(getWidth()-g.getFontMetrics().stringWidth(time))/2,top+scaled(61));
             }
             g.dispose();
         }
@@ -166,11 +166,28 @@ final class GameMenuOverlay extends JPanel {
         float[] weights=new float[81];float total=0;for(int y=-4;y<=4;y++)for(int x=-4;x<=4;x++){float value=(float)Math.exp(-(x*x+y*y)/12.);weights[(y+4)*9+x+4]=value;total+=value;}for(int i=0;i<81;i++)weights[i]/=total;
         backdrop=new ConvolveOp(new Kernel(9,9,weights),ConvolveOp.EDGE_NO_OP,null).filter(padded,null).getSubimage(4,4,w,h);
     }
-    @Override public void doLayout(){int w=Math.min(620,Math.max(420,(int)(getWidth()*.39))),h=Math.min(680,(int)(getHeight()*.82));boolean slotPage=page.equals("save")||page.equals("load")||page.equals("ingameload");
-        if(slotPage)h=Math.min(760,Math.max(0,getHeight()-24));
-        if(page.equals("help")||page.equals("settings"))h=Math.min(680,Math.max(h,Math.min(getHeight()-24,590)));
-        if(page.equals("newgame")){w=Math.min(520,Math.max(1,getWidth()-40));h=Math.min(290,Math.max(1,getHeight()-40));}
-        panel.setBounds((getWidth()-w)/2,(getHeight()-h)/2,w,h);
+    private double uiScale=1;
+    private int logicalWidth,logicalHeight;
+    @Override public void doLayout(){
+        uiScale=Math.max(.8,Math.min(2,Math.min(getWidth()/1440.0,getHeight()/810.0)));
+        logicalWidth=(int)Math.round(getWidth()/uiScale);logicalHeight=(int)Math.round(getHeight()/uiScale);
+        layoutLogical();
+        panel.setBounds(scaled(panel.x),scaled(panel.y),scaled(panel.width),scaled(panel.height));
+        for(Component c:getComponents()){
+            Rectangle b=c.getBounds();c.setBounds(scaled(b.x),scaled(b.y),scaled(b.width),scaled(b.height));
+            if(c==title||c==dismiss||options.contains(c))c.setFont(c.getFont().deriveFont((float)(c.getFont().getSize2D()*uiScale)));
+        }
+        information.setFont(GameFonts.body((float)(14*uiScale)));
+        newGameMessage.setFont(GameFonts.body((float)(16*uiScale)));
+        introCheck.setFont(GameFonts.button((float)(18*uiScale)));
+        NotebookScale.apply(audioSettings,uiScale);helpContent.setUiScale(uiScale);
+    }
+    private int scaled(int value){return (int)Math.round(value*uiScale);}
+    private void layoutLogical(){int w=Math.min(620,Math.max(420,(int)(logicalWidth*.39))),h=Math.min(680,(int)(logicalHeight*.82));boolean slotPage=page.equals("save")||page.equals("load")||page.equals("ingameload");
+        if(slotPage)h=Math.min(760,Math.max(0,logicalHeight-24));
+        if(page.equals("help")||page.equals("settings"))h=Math.min(680,Math.max(h,Math.min(logicalHeight-24,590)));
+        if(page.equals("newgame")){w=Math.min(520,Math.max(1,logicalWidth-40));h=Math.min(290,Math.max(1,logicalHeight-40));}
+        panel.setBounds((logicalWidth-w)/2,(logicalHeight-h)/2,w,h);
         if(page.equals("newgame")){
             title.setFont(GameFonts.title(29));title.setBounds(panel.x+30,panel.y+30,w-60,46);
             dismiss.setFont(GameFonts.button(26));dismiss.setBounds(panel.x+w-46,panel.y+9,36,36);
@@ -182,7 +199,7 @@ final class GameMenuOverlay extends JPanel {
         int titleSize=(page.equals("reset")||page.equals("overwrite"))?26:Math.min(48,w/11);title.setFont(GameFonts.title(titleSize));title.setBounds(panel.x+24,panel.y+42,w-48,66);dismiss.setFont(GameFonts.button(30));dismiss.setBounds(panel.x+w-57,panel.y+15,40,40);
         information.setBounds(panel.x+20,panel.y+108,w-40,24);
         if(page.equals("settings")){
-            audioSettings.setBounds(panel.x+40,panel.y+155,w-80,Math.max(140,h-285));
+            audioSettings.setBounds(panel.x+40,panel.y+145,w-80,Math.max(200,h-275));
             introCheck.setBounds(panel.x+24,panel.y+h-112,w-48,44);
             for(var b:options){b.setFont(GameFonts.button(20));b.setBounds(panel.x+24,panel.y+h-64,w-48,44);}
             return;
@@ -209,7 +226,7 @@ final class GameMenuOverlay extends JPanel {
         g.setColor(new Color(0,0,0,30));g.fillRoundRect(panel.x-3,panel.y+5,panel.width+6,panel.height+4,24,24);
         g.setColor(new Color(5,7,9,199));g.fillRoundRect(panel.x,panel.y,panel.width,panel.height,20,20);
         g.setColor(new Color(151,151,145,90));g.drawRoundRect(panel.x,panel.y,panel.width-1,panel.height-1,20,20);
-        g.setColor(new Color(155,155,148,150));int ruleY=panel.y+(page.equals("newgame")?88:page.equals("help")?154:137);g.drawLine(panel.x+panel.width/6,ruleY,panel.x+panel.width*5/6,ruleY);
+        g.setColor(new Color(155,155,148,150));int ruleY=panel.y+scaled(page.equals("newgame")?88:page.equals("help")?154:137);g.drawLine(panel.x+panel.width/6,ruleY,panel.x+panel.width*5/6,ruleY);
         if((page.equals("save")||page.equals("load")||page.equals("ingameload"))&&options.size()>2){
             JButton auto=options.get(0);int y=auto.getY()+auto.getHeight()+8,cx=panel.x+panel.width/2;
             g.setColor(new Color(190,179,157,160));g.setStroke(new BasicStroke(1.2f));g.drawLine(cx-38,y,cx+38,y);

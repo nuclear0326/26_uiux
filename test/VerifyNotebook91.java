@@ -14,7 +14,7 @@ public final class VerifyNotebook91 {
   ok(h.notebook.getX()>=0&&h.notebook.getY()+h.notebook.getHeight()<=h.layers.getHeight(),"within scene");save(h,"records-"+size[0]);
   Font font=h.recordTab.getFont();h.openNotebook("inventory");ok(h.notebook.isTurning(),"page turn active");ok(h.recordTab.getFont().equals(font),"font unchanged by animation");h.notebook.setTurnProgress(.5f);save(h,"turn-"+size[0]);h.notebook.finishTurn();layout(h);layout(h);save(h,"inventory-"+size[0]);
   var high=h.notebook.capture(2,2);ok(high.getWidth()==h.notebook.getWidth()*2&&high.getHeight()==h.notebook.getHeight()*2,"HiDPI capture resolution");
-  ((JButton)inv.getComponent(0)).doClick();ok(clicks[0]>0,"item click after scaling");
+  VerifyExpanded123.button(inv,"DEVICE").doClick();ok(clicks[0]>0,"item click after scaling");
   var x=close(h.notebook);ok(x!=null&&!x.isContentAreaFilled()&&!x.isBorderPainted(),"plain close icon");x.doClick();ok(!h.notebook.isVisible(),"close works");
  }
  h.openNotebook("records");h.openNotebook("inventory");h.setSize(1280,720);layout(h);ok(!h.notebook.isTurning(),"resize cancels stale snapshots");

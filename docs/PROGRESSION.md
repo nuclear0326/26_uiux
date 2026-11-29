@@ -1,4 +1,36 @@
+> 2026-11-29 v138: 시간 연결 복구 PZ031 적용. 주소칩 배치와 설계도 규약 비교, 최종 파동 동기화 개방 및 자동저장. [상세](TIME_LINK_V138.md). 게임 창 실행 없이 검증하며 배포 EXE는 기존 v135입니다.
+
+> 2026-11-29 v137: 미래 코어 안전 분리 PZ030 적용. 임시 출력 퍼즐은 새 진행에서 제외하며 이전 코어 획득 저장은 유지합니다. [적용 내용](CORE_SEPARATION_V137.md). 게임은 실행하지 않았습니다.
+
+> 2026-11-29 v136 코드 적용: 현재 PC 장치 진단 PZ028, 보정 기록과 좌표/부품 조정 연결. [최신 적용 내용](DEVICE_DIAGNOSTIC_V136.md). 배포 EXE는 기존 v135이며 이번에는 게임을 실행하지 않았습니다.
+
+> 2026-11-29 v135: 정밀 조정대 수리 PZ033과 대체 부품 정밀 조정 PZ029 추가. 과거 오른쪽 같은 오브젝트에서 순차 진행하며 별도 조절기 아이템/장착 단계 없음. [상세 규칙과 저장 호환](PRECISION_BENCH_V135.md).
+
 # 진행 데이터 관리
+
+## 2026-11-29 재방문 진행 순서 적용
+
+기존 퍼즐의 연결 순서를 변경하고 [연구 보관함 PZ032](ARCHIVE_LOCK_V133.md), [코어 설계도 복원 PZ027](CORE_BLUEPRINT_V134.md)을 추가했습니다. 기존 퍼즐의 그림, 조작 규칙, 완료 보상과 저장 형식은 유지합니다.
+
+| 구간 | 현재 코드에 적용한 순서 | 이동 조건 |
+|---|---|---|
+| 현재 첫 방문 | 사고 → 전력 복구 PZ004 → 해독표 획득 → PC 암호 PZ006 → Rush Hour PZ001 → USB 복사 → 사고 로그 분석 PZ021 → 부품 수집 → 모듈 조립 PZ010 | USB 복사와 모듈 조립 완료로 과거 개방 |
+| 과거 첫 방문 | 책장 PZ022 → 연구 기록일지 읽기 → 연구 보관함 PZ032 → 코어 설계도 조각 묶음 획득 → 코어 설계도 복원 PZ027 | 현재 재방문 가능. 복원 완료 후 현재 시계 개방. 미래는 잠김 |
+| 현재 재방문 | 시계 맞추기 PZ023 → 설계도 복원 PZ008 → PC 장치 진단 PZ028 → 시간 좌표 보정 PZ011 | 과거 톱니바퀴 수리 개방. 미래는 아직 잠김 |
+| 과거 재방문 | 톱니바퀴 PZ002 → 정밀 조정대 수리 PZ033 → 대체 부품 정밀 조정 PZ029 → 손목 장치에 장착 | 좌표 보정과 부품 장착 완료로 미래 개방 |
+| 미래 | 사다리 PZ024 → 코어 안전 분리 PZ030 → 부품 결합 PZ025 → 시간 연결 복구 PZ031 → 최종 파동 동기화 PZ026 | 기존 엔딩 완료와 자동저장 유지 |
+
+### 관리표의 최종 계획과 현재 적용 범위
+
+- 연구 보관함 PZ032와 에너지 코어 설계도 PZ027은 구현했습니다. PZ027 성공 시 조각 묶음을 소비하고 완성 설계도를 지급합니다. 장치 진단 PZ028과 정밀 조정대 수리 PZ033, 부품 정밀 조정 PZ029까지 구현했습니다. 자동 완료로 건너뛰지 않습니다.
+- 초기 모듈 조립은 같은 규격의 부품으로 응급 수리하는 과정입니다. 과거에서 확보한 자료로 설계도와 미래 좌표를 복원하는 작업은 현재 재방문 때 진행합니다.
+- 미래의 임시 스위치 PZ003은 새 진행에서 제외하고 PZ030 코어 안전 분리로 교체했습니다. 이전 저장의 PZ003 완료/코어는 보존하며 새 ID를 소급 지급하지 않습니다. 관리표는 게임에 자동 반영되지 않습니다.
+- 연구 노트, 장치 창, 오브젝트 클릭 안내와 Shift 강조는 새 선행 조건을 따릅니다. 완료된 퍼즐의 보상은 재지급하지 않습니다.
+- 저장 스키마 2와 고유 ID는 유지합니다. 기존 완료 기록, 아이템과 미확인 표시, 개방된 시간대는 그대로 복원합니다. 예전 모듈 조립 직후 저장은 새 조건에 맞는 과거 개방만 보완하며 아이템 보상은 재실행하지 않습니다.
+- 검증 대상과 결과는 [v133 구현 및 검증](ARCHIVE_LOCK_V133.md)에 기록합니다. `VerifyRevisitProgression`과 `VerifyArchiveLock133`에서 새 경로, 취소, 완료 콜백, 저장 후 재개 및 이전 저장 호환을 확인합니다.
+
+
+v130 최종 단계: PZ026은 [파동 동기화](ENDING_WAVE_V130.md)입니다. ID, 선행 조건과 저장 형식은 유지하고 주기와 위상을 맞춰 완료합니다.
 
 기준: 2026-11-26 작업 트리 / v99. [실제 초반 흐름](OPENING_TIMELINE.md), [미니게임 제작](MINIGAME_TEAM_GUIDE.md).
 이 문서의 소스 경로는 저장소 루트 기준입니다.
@@ -26,7 +58,7 @@
 
 ID는 배포 후 다른 의미로 재사용하지 않습니다. `order`는 표시·선택 순서이며 선행 조건을 대신하지 않습니다.
 `requires`에 여러 ID가 있으면 모두 완료해야 합니다.
-v93은 ACT_GET_CIPHER에서 CIPHER_TABLE을 지급하고 PZ006은 해독표를 보유한 상태에서 PC로 실행합니다. v94에서 M_USB는 PZ021 분석 완료를 기준으로 하고, M_DEVICE와 PZ008은 PZ021을 요구합니다. 따라서 로그 확보 → 분석 → 수리 순서이며 `GATE001.requires=PZ007,PZ011`이 과거 개방 조건입니다.
+ACT_GET_CIPHER는 CIPHER_TABLE을 지급하고 PZ006은 해독표를 요구합니다. M_USB는 PZ021 분석 완료, M_DEVICE는 PZ010 모듈 조립 완료를 기준으로 합니다. 과거 개방은 `GATE001.requires=PZ007,PZ010`, 미래 개방은 `GATE002.requires=ACT_REPAIR,PZ011`입니다. 재방문 퍼즐 PZ008과 PZ011은 초기 수리 미션에서 분리했습니다.
 첫 사고 `ACT_START_FAILURE`는 현재에 남는 사건입니다. 취소된 `ACT_FIRST_TRAVEL`은 저장 호환을 위해 남지만 새 실행은 차단됩니다.
 
 | 필드 | 의미 |
@@ -41,7 +73,7 @@ v93은 ACT_GET_CIPHER에서 CIPHER_TABLE을 지급하고 PZ006은 해독표를 �
 | prompt / itemPrompt | 다음 행동 / 부족한 아이템 안내 |
 
 소비 아이템은 items에도 선언합니다. 완료 ID의 재처리로 보상을 중복 지급하지 않습니다.
-현재 배전함 `PZ004`는 wires, 과거 `PZ002`는 gears, 미래 `PZ003`은 temporary_power입니다.
+현재 배전함 `PZ004`는 wires, 과거 `PZ002`는 gears, 미래 신규 `PZ030`은 core_separation입니다. `PZ003`의 temporary_power 정의는 이전 저장 해석용으로만 유지합니다.
 모델을 재사용하는 ID와 실제 완료 단계 ID를 구분합니다.
 
 ## 퍼즐과 방 확장
@@ -54,7 +86,7 @@ v93은 ACT_GET_CIPHER에서 CIPHER_TABLE을 지급하고 PZ006은 해독표를 �
 6. 새 방은 rooms와 era/title/exits를 정의하고 unlock으로 개방합니다. 실제 이동은 enterRoom이 현재 방의 exits와 개방 여부를 검사합니다.
 
 설정에 새 방을 적는 것만으로 고유 배경이나 이동 UI가 생성되지는 않습니다.
-현재 기본 연결은 현재→과거→미래이며, 양방향 재방문과 숨겨진 방은 별도 구현·검증이 필요합니다.
+v122부터 열린 현재/과거/미래를 선택해 재방문할 수 있습니다. 숨겨진 방은 별도 구현과 검증이 필요합니다.
 
 ## 저장과 완료 처리
 
@@ -123,7 +155,7 @@ flowchart TD
 | [puzzle/present/PresentPuzzles.java](../src/timeescape/puzzle/present/PresentPuzzles.java) | 진행 ID에 맞는 현재 퍼즐 모델 생성 |
 | [puzzle/present/SchematicPuzzle.java](../src/timeescape/puzzle/present/SchematicPuzzle.java) | 설계도 조각 회전과 연결 판정 |
 | [puzzle/present/TimeCoordinatesPuzzle.java](../src/timeescape/puzzle/present/TimeCoordinatesPuzzle.java) | 시간 좌표 보정 규칙 |
-| [puzzle/PresentPuzzleModel.java](../src/timeescape/puzzle/PresentPuzzleModel.java) | 분리된 현재 퍼즐 모델에 위임하는 기존 호출 호환 클래스 |
+| [test/testutil/PresentPuzzleModel.java](../test/testutil/PresentPuzzleModel.java) | 테스트 전용 호환 어댑터. 실행 모델은 PresentPuzzles를 사용 |
 | [puzzle/PuzzleResult.java](../src/timeescape/puzzle/PuzzleResult.java) | SOLVED 또는 CANCELLED 결과 표현 |
 | [puzzle/PuzzleRunner.java](../src/timeescape/puzzle/PuzzleRunner.java) | 조건 확인, 중복 실행 방지, 취소/최종 완료와 세션 검증 |
 | [puzzle/RepairModels.java](../src/timeescape/puzzle/RepairModels.java) | Gears/Wires 모델을 포함하며 기어 배치와 배선 연결 규칙 관리 |
@@ -190,3 +222,11 @@ flowchart TD
 | [ui/TurningNotebook.java](../src/timeescape/ui/TurningNotebook.java) | 노트 표시, 전체 페이지 넘김과 캡처 |
 | [ui/WireBoardRenderer.java](../src/timeescape/ui/WireBoardRenderer.java) | 배선 보드, 장애물, 단자와 연결선 그리기 |
 | [ui/WiresPuzzlePanel.java](../src/timeescape/ui/WiresPuzzlePanel.java) | 배선 퍼즐 입력과 쉬움/어려움 단계 진행 |
+
+
+## v122 이동 경로
+현재_1, 과거_1, 미래_1에 양방향 경로를 등록했습니다. 경로가 있어도 unlockedRooms에 없는 방은 이동할 수 없습니다. 과거를 연 뒤에는 현재로 돌아올 수 있으며 미래는 기존 ACT_REPAIR/GATE002 조건을 유지합니다. TimeTravelController.travelTo가 장치 보유, 튜토리얼 종료, 개방 상태와 목적지를 확인합니다. 새 시간대를 추가할 때 선택창의 목적지 매핑도 함께 확장해야 합니다. 기존 취소된 ACT_FIRST_TRAVEL 저장은 이번에 임의로 진행을 바꾸지 않습니다.
+
+## v128 마지막 엔딩 퍼즐
+
+PZ026은 미래 중앙 장치에서 여는 전체 화면 퍼즐이다. 클릭 성공 후 GameController가 ACT_INSTALL과 ACT_ESCAPE까지 처리하고 한 번 자동저장한다. 별도 손목 조작은 이전 저장 파일의 호환 경로에만 남는다. [상세 구현](ENDING_ECHO_V128.md).

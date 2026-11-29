@@ -46,18 +46,31 @@ public final class DialogueCatalog {
     public static DialogueCatalog standard(){return Holder.VALUE;}
     private static final class Holder {static final DialogueCatalog VALUE=load();}
     private static DialogueCatalog load(){
+        Path directory=TextFiles.externalDirectory();
+        if(directory!=null&&Files.isRegularFile(directory.resolve("dialogue.txt"))){
+            try(Reader r=Files.newBufferedReader(directory.resolve("dialogue.txt"),StandardCharsets.UTF_8)){
+                DialogueCatalog catalog=parse(r);for(String scene:timeescape.core.StoryProgress.SCENES)catalog.scene(scene);return catalog;
+            }catch(IOException|IllegalArgumentException e){
+                System.err.println("Invalid external dialogue, using bundled text: "+e.getMessage());
+                return bundled();
+            }
+        }
+        // Existing distributions may still supply the v171 external dialogue location.
         try{
             Path location=Path.of(DialogueCatalog.class.getProtectionDomain().getCodeSource().getLocation().toURI());
             if(Files.isRegularFile(location)){
                 Path external=location.getParent().resolve("dialogue/ko.txt");
                 if(Files.isRegularFile(external)){
                     try(Reader r=Files.newBufferedReader(external,StandardCharsets.UTF_8)){
-                        DialogueCatalog catalog=parse(r);catalog.scene("intro.start");return catalog;
+                        DialogueCatalog catalog=parse(r);for(String scene:timeescape.core.StoryProgress.SCENES)catalog.scene(scene);return catalog;
                     }catch(IOException|IllegalArgumentException e){System.err.println("Invalid external dialogue, using bundled text: "+e.getMessage());}
                 }
             }
         }catch(java.net.URISyntaxException e){System.err.println("Cannot locate external dialogue: "+e.getMessage());}
-        try(InputStream in=DialogueCatalog.class.getResourceAsStream("/assets/dialogue/ko.txt")){
+        return bundled();
+    }
+    private static DialogueCatalog bundled(){
+        try(InputStream in=DialogueCatalog.class.getResourceAsStream("/assets/text/dialogue.txt")){
             if(in==null)throw new IOException("Missing bundled dialogue");
             return parse(new InputStreamReader(in,StandardCharsets.UTF_8));
         }catch(IOException e){throw new IllegalStateException("Cannot load dialogue",e);}

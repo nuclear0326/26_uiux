@@ -127,18 +127,21 @@ public final class ProgressCatalog {
         }
         for (String id : ids(p,"missions")) {
             String k="mission."+id+".";
-            missions.add(new Mission(id,Integer.parseInt(required(p,k+"order")),required(p,k+"title"),
-                ids(p,k+"requires"),ids(p,k+"completion"),required(p,k+"finishedText")));
+            missions.add(new Mission(id,Integer.parseInt(required(p,k+"order")),display(required(p,k+"title")),
+                ids(p,k+"requires"),ids(p,k+"completion"),display(required(p,k+"finishedText"))));
         }
         for (String id : ids(p,"steps")) {
             String k="step."+id+".";
-            steps.add(new Step(id,Integer.parseInt(required(p,k+"order")),required(p,k+"name"),required(p,k+"room"),
+            steps.add(new Step(id,Integer.parseInt(required(p,k+"order")),display(required(p,k+"name")),required(p,k+"room"),
                 p.getProperty(k+"mission",""),p.getProperty(k+"object",""),required(p,k+"kind"),
                 Boolean.parseBoolean(p.getProperty(k+"automatic","false")),ids(p,k+"requires"),ids(p,k+"items"),
                 ids(p,k+"consume"),ids(p,k+"grant"),ids(p,k+"flags"),ids(p,k+"unlock"),
-                p.getProperty(k+"prompt",""),p.getProperty(k+"itemPrompt","")));
+                display(p.getProperty(k+"prompt","")),display(p.getProperty(k+"itemPrompt",""))));
         }
         return new ProgressCatalog(required(p,"initialRoom"),rooms,items,missions,steps);
+    }
+    private static String display(String value){
+        return value.startsWith("@text.")?timeescape.system.GameText.get(value.substring(6)):value;
     }
     private static String required(Properties p, String key) {
         String value=p.getProperty(key);

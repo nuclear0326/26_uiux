@@ -43,6 +43,14 @@ public final class GameAudio {
     private Clip menuThunder;
     private Clip menuStart;
     private Clip firstTravel;
+    private Clip commonTravel;
+    private boolean commonTravelActive;
+    private final AtomicLong commonTravelGeneration=new AtomicLong();
+    private volatile double commonTravelSeconds=-1;
+    private Clip powerRestoration;
+    private boolean powerRestorationActive;
+    private final AtomicLong powerRestorationGeneration=new AtomicLong();
+    private volatile double powerRestorationSeconds=-1;
     private Clip dialogueKey;
     private final AtomicLong dialogueGeneration=new AtomicLong();
     private boolean travelling;
@@ -108,6 +116,19 @@ public final class GameAudio {
         return c;
     }
     private void pollClock() {
+        if(powerRestorationActive&&powerRestoration!=null){
+            try{
+                powerRestorationSeconds=powerRestoration.isOpen()?powerRestoration.getMicrosecondPosition()/1_000_000.0:-1;
+                if(powerRestoration.isOpen()&&!powerRestoration.isRunning()&&powerRestoration.getFrameLength()>0&&powerRestoration.getFramePosition()>=powerRestoration.getFrameLength())powerRestorationSeconds=Math.max(powerRestorationSeconds,PowerRestoration.DURATION);
+            }catch(RuntimeException ignored){powerRestorationSeconds=-1;}
+        }
+        if(commonTravelActive&&commonTravel!=null){
+            try{
+                commonTravelSeconds=commonTravel.isOpen()?commonTravel.getMicrosecondPosition()/1_000_000.0:-1;
+                if(commonTravel.isOpen()&&!commonTravel.isRunning()&&commonTravel.getFrameLength()>0&&commonTravel.getFramePosition()>=commonTravel.getFrameLength())commonTravelSeconds=Math.max(commonTravelSeconds,2.85);
+            }
+            catch(RuntimeException ignored){commonTravelSeconds=-1;}
+        }
         if(travelling && firstTravel!=null) {
             try { travelSeconds=firstTravel.isOpen() ? firstTravel.getMicrosecondPosition()/1_000_000.0 : -1; }
             catch(RuntimeException ignored){travelSeconds=-1;}
@@ -314,6 +335,45 @@ public final class GameAudio {
         enqueue(()->{travelling=false;if(firstTravel!=null){firstTravel.stop();firstTravel.close();firstTravel=null;}refreshTrackGains();});
     }
 
+    public void startCommonTravel(){
+        long token=commonTravelGeneration.incrementAndGet();
+        if(disabled||closed.get()){commonTravelSeconds=-1;return;}
+        commonTravelSeconds=-2;
+        enqueue(()->{
+            if(token!=commonTravelGeneration.get())return;
+            commonTravelActive=false;
+            if(commonTravel==null||!commonTravel.isOpen())commonTravel=openClip("sfx/time_travel_common.wav");
+            if(token!=commonTravelGeneration.get()||closed.get())return;
+            if(commonTravel==null){commonTravelSeconds=-1;return;}
+            try{commonTravel.stop();commonTravel.setFramePosition(0);setGain(commonTravel,SFX_VOLUME);commonTravel.start();commonTravelSeconds=0;commonTravelActive=true;}
+            catch(RuntimeException error){commonTravel.close();commonTravel=null;commonTravelSeconds=-1;}
+        });
+    }
+    public double commonTravelSeconds(){return commonTravelSeconds;}
+    public void stopCommonTravel(){
+        commonTravelGeneration.incrementAndGet();commonTravelSeconds=-1;
+        enqueue(()->{commonTravelActive=false;if(commonTravel!=null){commonTravel.stop();commonTravel.setFramePosition(0);}});
+    }
+    /** Original PCM at unity base gain; master and SFX settings still apply. */
+    public void startPowerRestoration(){
+        long token=powerRestorationGeneration.incrementAndGet();
+        if(disabled||closed.get()){powerRestorationSeconds=-1;return;}
+        powerRestorationSeconds=-2;
+        enqueue(()->{
+            if(token!=powerRestorationGeneration.get())return;
+            powerRestorationActive=false;
+            if(powerRestoration==null||!powerRestoration.isOpen())powerRestoration=openClip("sfx/power_restore.wav");
+            if(token!=powerRestorationGeneration.get()||closed.get())return;
+            if(powerRestoration==null){powerRestorationSeconds=-1;return;}
+            try{powerRestoration.stop();powerRestoration.setFramePosition(0);setGain(powerRestoration,1f);powerRestoration.start();powerRestorationSeconds=0;powerRestorationActive=true;}
+            catch(RuntimeException error){powerRestoration.close();powerRestoration=null;powerRestorationSeconds=-1;}
+        });
+    }
+    public double powerRestorationSeconds(){return powerRestorationSeconds;}
+    public void stopPowerRestoration(){
+        powerRestorationGeneration.incrementAndGet();powerRestorationSeconds=-1;
+        enqueue(()->{powerRestorationActive=false;if(powerRestoration!=null){powerRestoration.stop();powerRestoration.setFramePosition(0);}});
+    }
     public void dialogueTick(){
         long token=dialogueGeneration.get();
         enqueue(()->{
@@ -355,11 +415,15 @@ public final class GameAudio {
 
     public void shutdown() {
         if(!closed.compareAndSet(false,true)) return;
+        commonTravelGeneration.incrementAndGet();commonTravelSeconds=-1;
         transitionGeneration.incrementAndGet(); transitionSeconds=-1;
+        powerRestorationGeneration.incrementAndGet();powerRestorationSeconds=-1;
         audio.execute(() -> safely(this::closeAll));
         audio.shutdown();
     }
     private void closeAll() {
+        powerRestorationActive=false;if(powerRestoration!=null){powerRestoration.stop();powerRestoration.close();powerRestoration=null;}
+        commonTravelActive=false;if(commonTravel!=null){commonTravel.stop();commonTravel.close();commonTravel=null;}
         dialogueGeneration.incrementAndGet();if(dialogueKey!=null){dialogueKey.stop();dialogueKey.close();dialogueKey=null;}
         travelGeneration.incrementAndGet();travelling=false;travelSeconds=-1;
         if(firstTravel!=null){firstTravel.stop();firstTravel.close();firstTravel=null;}

@@ -22,7 +22,7 @@ public final class WiresPuzzlePanel extends RepairPuzzlePanel {
         status.setFont(GameFonts.body(15));status.setForeground(LabTheme.TEXT);controls.add(status,BorderLayout.NORTH);
         JPanel selected=new JPanel(new BorderLayout());selected.setOpaque(false);selected.setPreferredSize(new Dimension(220,25));selection.setFont(GameFonts.body(14));selection.setForeground(PuzzleWorkspace.ACCENT);selected.add(selection,BorderLayout.WEST);controls.add(selected,BorderLayout.CENTER);
         controls.add(PuzzleWorkspace.buttons(reset,action),BorderLayout.SOUTH);
-        add(PuzzleWorkspace.surface(board,"같은 색 단자를 연결하고\n모든 통로를 채우세요.","단자에서 드래그해 연결\n기존 선을 눌러 이어 그리기\n직전 칸으로 되돌아가면 취소\n왼쪽 점 더블클릭: 선 초기화",controls),BorderLayout.CENTER);
+        add(PuzzleWorkspace.surface(board,"같은 색 단자를 연결하고\n모든 통로를 채우세요.","단자에서 드래그해 연결\n기존 선을 눌러 이어 그리기\n직전 칸으로 되돌아가면 취소\n점 더블클릭: 선 초기화\n선 더블클릭: 이후 구간 지우기",controls),BorderLayout.CENTER);
         JLabel note=new JLabel("나가면 배선 진행이 초기화됩니다.");note.setFont(GameFonts.body(14));note.setForeground(LabTheme.MUTED);add(note,BorderLayout.SOUTH);
         refreshPuzzle();
     }
@@ -48,7 +48,7 @@ public final class WiresPuzzlePanel extends RepairPuzzlePanel {
                     }
                 }
                 Point cell=cell(local);int picked=wires.selectAt(cell);
-                if(picked>=0){active=picked;refreshPuzzle();return;}
+                if(picked>=0){active=picked;if(e.getClickCount()==2&&!cell.equals(wires.start(picked)))wires.truncateAt(picked,cell);refreshPuzzle();return;}
                 if(active>=0){wires.extend(active,cell);refreshPuzzle();}
             }
             public void mouseDragged(MouseEvent e){if(!isFinished()&&active>=0&&(e.getModifiersEx()&MouseEvent.BUTTON1_DOWN_MASK)!=0){wires.extend(active,cell(local(e)));refreshPuzzle();}}
@@ -58,7 +58,7 @@ public final class WiresPuzzlePanel extends RepairPuzzlePanel {
         protected void paintComponent(Graphics raw){
             super.paintComponent(raw);Graphics2D g=(Graphics2D)raw.create();LabTheme.quality(g);
             g.setFont(GameFonts.button(16));g.setColor(PuzzleWorkspace.ACCENT);g.drawString(wires.hard?"02 / 어려움":"01 / 쉬움",22,32);
-            scale=Math.max(.01,Math.min((getWidth()-40)/510.0,(getHeight()-90)/510.0));
+            scale=Math.max(.01,Math.min((getWidth()-32)/510.0,(getHeight()-36)/510.0));
             ox=(getWidth()-510*scale)/2-175*scale;oy=(getHeight()-510*scale)/2+8-15*scale;
             g.translate(ox,oy);g.scale(scale,scale);WireBoardRenderer.paintBoard(g,wires,active);g.dispose();
         }

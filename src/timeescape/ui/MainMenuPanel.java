@@ -76,6 +76,7 @@ public final class MainMenuPanel extends JPanel {
         refreshTimer.stop(); lastTick=0;pending=null;departure=-1;thunderDue=-1;lightningAt=-100;nextThunder=elapsed+12;atmosphere.reset();
     }
     private final MenuActions actions;
+    private final Runnable preparationFailure;
     private final Timer refreshTimer;
 
     private int hovered = -1;
@@ -83,8 +84,10 @@ public final class MainMenuPanel extends JPanel {
     private boolean continueAvailable = false; // Enabled only after a valid save/session is available.
     private boolean transitionAnimation = true;
 
-    public MainMenuPanel(MenuActions actions) {
+    public MainMenuPanel(MenuActions actions) { this(actions,null); }
+    MainMenuPanel(MenuActions actions,Runnable preparationFailure) {
         this.actions = actions;
+        this.preparationFailure = preparationFailure!=null?preparationFailure:()->PreparationFailureDialog.show(this,PreparationFailurePanel.Kind.INTRO);
         setPreferredSize(new Dimension(1280, 720));
         setBackground(new Color(35, 27, 21));
         setFocusable(true);
@@ -219,6 +222,8 @@ public final class MainMenuPanel extends JPanel {
         }
     }
 
+    private void showIntroPreparationFailure(){preparationFailure.run();}
+
     public void startConfirmedNewGame() { activate(0,true); }
     private void activate(int button) { activate(button,false); }
     private void activate(int button,boolean confirmed) {
@@ -244,7 +249,7 @@ public final class MainMenuPanel extends JPanel {
                 if(revision!=preparationRevision)return;
                 preparingTransition=false;
                 if(attached&&!isShowing())return;
-                if(error!=null){javax.swing.JOptionPane.showMessageDialog(this,"시작 연출을 준비하지 못했습니다. 배포 파일을 확인해주세요.","준비 실패",javax.swing.JOptionPane.ERROR_MESSAGE);return;}
+                if(error!=null){showIntroPreparationFailure();return;}
                 GameAudio.get().startMenuTransition();
                 lastTick=System.nanoTime();
                 pending=callback;departure=0;glassPlayed=false;thunderDue=-1;frozenClock=MenuAtmosphere.clockSeconds();atmosphere.reset();

@@ -2,7 +2,7 @@ import java.util.*;
 import javax.sound.sampled.*;
 public final class VerifyAudio {
  public static void main(String[] args) throws Exception {
-  Map<String,String[]> files=Map.of("bgm",new String[]{"menu","past","present","future"},"ambience",new String[]{"rain","reactor","terminal"},"sfx",new String[]{"ui_click","ui_open","file_select","file_move","file_blocked","item_pickup","device_repair","puzzle_success","time_travel","core_pickup","ending"});
+  Map<String,String[]> files=Map.of("bgm",new String[]{"menu","past","present","future"},"ambience",new String[]{"rain","reactor","terminal"},"sfx",new String[]{"ui_click","ui_open","file_select","file_move","file_blocked","item_pickup","puzzle_success","time_travel","core_pickup","ending"});
   int count=0;
   for(var entry:files.entrySet())for(String name:entry.getValue()){
    String path="/assets/audio/"+entry.getKey()+"/"+name+".wav";

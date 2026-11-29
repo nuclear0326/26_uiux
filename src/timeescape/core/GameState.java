@@ -1,4 +1,5 @@
 package timeescape.core;
+import timeescape.system.GameText;
 
 import java.util.*;
 import timeescape.model.Era;
@@ -22,25 +23,27 @@ public final class GameState {
     }
     public boolean introScenario() { return done("INTRO_START"); }
     public boolean introPresent() { return introScenario() && era() == Era.PRESENT && !done("ACT_FIRST_TRAVEL") && !done("ACT_START_FAILURE"); }
-    public boolean firstTravelComplete() { return introScenario() && done("ACT_FIRST_TRAVEL"); }
+    /** Only an unmigrated retired opening uses the old disabled-device presentation. */
+    public boolean firstTravelComplete() { return introScenario() && done("ACT_FIRST_TRAVEL") && !prototypeFailed(); }
     public boolean prototypeFailed() { return done("ACT_START_FAILURE"); }
     public String introGoal() {
-        if(prototypeFailed() && era()==Era.PAST) return "장치 수리 후 과거에 도착했습니다. 과거 연구실을 조사하세요.";
-        if(prototypeFailed() && era()==Era.PRESENT) return !powered()?"시간이동에 실패했습니다. 배전함에서 연구실 전력을 복구하세요.":canDepart()?"로그 분석과 장치 수리가 끝났습니다. 보관함의 장치로 과거로 이동하세요.":"사고 로그를 확보하고 USB로 분석한 뒤 작업대에서 장치를 수리하세요.";
+        if(prototypeFailed() && era()==Era.PAST) return GameText.get("progress_message.001");
+        if(prototypeFailed() && era()==Era.PRESENT) return !powered()?GameText.get("progress_message.002"):canDepart()?GameText.get("progress_message.003"):GameText.get("progress_message.004");
         return introPresent() ? (has("DEVICE")
-            ? "연구 노트의 보관함에서 시간이동장치를 사용하세요."
-            : "왼쪽 보관 상자에서 시간이동장치를 꺼내세요.")
-            : "예상과 다른 과거에 도착했습니다. 고장난 장치와 연구실을 조사하세요.";
+            ? GameText.get("progress_message.005")
+            : GameText.get("progress_message.006"))
+            : GameText.get("progress_message.007");
     }
     public void takePrototype() { complete("TUT001"); }
     /** The prototype fails in the present; later repairs unlock the normal past gate. */
     public void usePrototype() {
         if (!introPresent() || !available("ACT_START_FAILURE"))
-            throw new IllegalStateException("먼저 상자에서 시간이동장치를 꺼내세요.");
+            throw new IllegalStateException(GameText.get("progress_message.008"));
         complete("ACT_START_FAILURE");
     }
     public GameState(ProgressCatalog catalog) {
         this.catalog = Objects.requireNonNull(catalog);
+        flags.add(StoryProgress.VERSION);
         roomId = catalog.initialRoom();
         unlockedRooms.add(roomId);
         settleAutomaticSteps();
@@ -54,6 +57,9 @@ public final class GameState {
     public boolean markItemRead(String id) { return unreadItems.remove(id); }
     private void acquire(String id) { if(items.add(id)) unreadItems.add(id); }
     public boolean flag(String id) { return flags.contains(id); }
+    void enableStoryTracking(){flags.add(StoryProgress.VERSION);}
+    public boolean markDialogueShown(String scene){String flag=StoryProgress.flagFor(scene);enableStoryTracking();return flags.add(flag);}
+    public boolean dialogueShown(String scene){return flag(StoryProgress.flagFor(scene));}
     public boolean roomUnlocked(String id) { return unlockedRooms.contains(id); }
     public boolean done(String id) {
         if (id.equals("PZ005")) id = "M_DEVICE"; // Legacy alias; never a second progress entry.
@@ -62,27 +68,45 @@ public final class GameState {
             return completed.containsAll(catalog.mission(key).completion());
         return completed.contains(id);
     }
+    public boolean diagnosticSatisfied(){return done("PZ028") || done("PZ011") || isWatchRepaired();}
+    /** Legacy earned cores remain valid without replaying acquisition or inventing new completion IDs. */
+    public boolean coreSeparationSatisfied(){return done("PZ030")||done("PZ003")||done("PZ025")||done("PZ026");}
+    public boolean timeLinksSatisfied(){return done("PZ031")||done("PZ026")||isCoreInstalled()||isEscaped();}
+    private boolean retiredCoreStep(String id){return catalog.steps().containsKey("PZ030") && (id.equals("PZ003") || (id.equals("PZ030")&&coreSeparationSatisfied()));}
+    private boolean requirementsMet(ProgressCatalog.Step step){
+        if(completed.containsAll(step.requires()))return true;
+        return step.id().equals("PZ025")&&done("PZ003")&&step.requires().stream().filter(id->!id.equals("PZ030")).allMatch(this::done);
+    }
     public boolean available(String id) {
+        if(retiredCoreStep(id))return false;
+        if(id.equals("PZ031")&&timeLinksSatisfied())return false;
+        if(id.equals("PZ028") && diagnosticSatisfied())return false;
         if(id.equals("ACT_FIRST_TRAVEL"))return false; // Retired action retained for save hydration only.
         if (!introScenario() && (id.equals("TUT001") || id.equals("ACT_FIRST_TRAVEL") || id.equals("ACT_START_FAILURE"))) return false;
         if (introPresent() && !Set.of("TUT001", "ACT_START_FAILURE").contains(id)) return false;
         // Only the retired direct-to-past opening remains gated. The current failure
         // scenario resumes normal repair and future unlock after reaching the past.
         if (firstTravelComplete() && !prototypeFailed() && Set.of("ACT_REPAIR", "GATE002").contains(id)) return false;
+        if (isWatchRepaired() && Set.of("PZ033","PZ029").contains(id)) return false;
         ProgressCatalog.Step step = catalog.steps().get(id);
+        // Pre-expansion saves retain their earned final core without replaying new puzzles.
+        if (id.equals("ACT_INSTALL") && done("PZ003") && !done("PZ024") && has("CORE"))
+            return step != null && !done(id) && roomId.equals(step.room());
         return step != null && !completed.contains(id) && roomId.equals(step.room())
             && (step.mission().isBlank() || !missionLocked(step.mission()))
-            && completed.containsAll(step.requires()) && items.containsAll(step.items());
+            && (requirementsMet(step) || (id.equals("PZ009") && done("PZ008")) || (id.equals("PZ029") && done("PZ011") && step.requires().stream().filter(key->!key.equals("PZ028")).allMatch(this::done)))
+            && items.containsAll(step.items());
     }
     public void complete(String id) {
         if (!catalog.steps().containsKey(id)) throw new IllegalArgumentException("Unknown step: " + id);
         if (completed.contains(id)) return;
-        if (!available(id)) throw new IllegalStateException("선행 조건을 먼저 완료하세요: " + id);
+        if (!available(id)) throw new IllegalStateException(GameText.get("progress_message.009") + id);
         apply(catalog.steps().get(id));
         settleAutomaticSteps();
     }
     private void apply(ProgressCatalog.Step step) {
         if (!completed.add(step.id())) return;
+        if (step.id().equals("ACT_INSTALL")) { items.remove("CORE"); unreadItems.remove("CORE"); }
         items.removeAll(step.consume());
         unreadItems.removeAll(step.consume());
         step.grant().forEach(this::acquire);
@@ -110,7 +134,7 @@ public final class GameState {
         ProgressCatalog.Item item = catalog.items().get(id);
         if (item == null) throw new IllegalArgumentException("Unknown item: " + id);
         if (!canCollect(id))
-            throw new IllegalStateException("이 장소에서 아직 획득할 수 없는 아이템입니다: " + id);
+            throw new IllegalStateException(GameText.get("progress_message.010") + id);
         if (!item.blockedBy().isBlank() && completed.contains(item.blockedBy())) return;
         acquire(id);
         settleAutomaticSteps();
@@ -119,7 +143,7 @@ public final class GameState {
         return unlockedRooms.contains(destination) && catalog.rooms().get(roomId).exits().contains(destination);
     }
     public void enterRoom(String destination) {
-        if (!canEnter(destination)) throw new IllegalStateException("이동할 수 없는 방입니다: " + destination);
+        if (!canEnter(destination)) throw new IllegalStateException(GameText.get("progress_message.011") + destination);
         roomId = destination;
         settleAutomaticSteps();
     }
@@ -138,8 +162,8 @@ public final class GameState {
             .or(() -> pending.stream().findFirst());
     }
     public String missionNext(String id) {
-        if(prototypeFailed() && powered() && id.equals("M_USB") && done("PZ006") && !done("PZ001")) return "컴퓨터 접근 퍼즐을 해결해 사고 로그를 복구하세요.";
-        if(id.equals("M_USB") && powered() && !has("CIPHER_TABLE") && !done("PZ006"))return "연구 메모를 조사해 해독표를 획득하세요.";
+        if(prototypeFailed() && powered() && id.equals("M_USB") && done("PZ006") && !done("PZ001")) return GameText.get("progress_message.012");
+        if(id.equals("M_USB") && powered() && !has("CIPHER_TABLE") && !done("PZ006"))return GameText.get("progress_message.013");
         if (missionLocked(id)) return catalog.mission(id).requires().stream().filter(key -> !done(key))
             .sorted().map(key -> catalog.steps().get(key).prompt()).findFirst().orElse("");
         if (done(id)) return catalog.mission(id).finishedText();
@@ -149,11 +173,14 @@ public final class GameState {
     public List<ProgressCatalog.Step> objectSteps(String object) {
         return catalog.steps().values().stream()
             .filter(s -> s.room().equals(roomId) && s.object().equals(object) && !done(s.id()))
+            .filter(s -> !s.id().equals("PZ028") || !diagnosticSatisfied())
+            .filter(s -> !retiredCoreStep(s.id()))
+            .filter(s -> !s.id().equals("PZ031") || !timeLinksSatisfied())
             .sorted(Comparator.comparingInt(ProgressCatalog.Step::order).thenComparing(ProgressCatalog.Step::id)).toList();
     }
     public Optional<ProgressCatalog.Step> nextObjectStep(String object) {
         List<ProgressCatalog.Step> pending = objectSteps(object);
-        return pending.stream().filter(s -> completed.containsAll(s.requires())).findFirst()
+        return pending.stream().filter(this::requirementsMet).findFirst()
             .or(() -> pending.stream().findFirst());
     }
 
@@ -179,7 +206,7 @@ public final class GameState {
             || !catalog.items().keySet().containsAll(snapshot.items()))
             throw new IllegalArgumentException("Save references unavailable content");
         if (!snapshot.items().containsAll(snapshot.unreadItems()) || (snapshot.schemaVersion()==1 && !snapshot.unreadItems().isEmpty())) throw new IllegalArgumentException("Invalid unread items");
-        Set<String> knownFlags = new HashSet<>();
+        Set<String> knownFlags = new HashSet<>(StoryProgress.flags());
         for (var step : catalog.steps().values()) knownFlags.addAll(step.flags());
         if (!knownFlags.containsAll(snapshot.flags())) throw new IllegalArgumentException("Unknown environment state");
         GameState result = new GameState(catalog);
@@ -189,6 +216,27 @@ public final class GameState {
         result.unreadItems.clear(); result.unreadItems.addAll(snapshot.unreadItems());
         result.flags.clear(); result.flags.addAll(snapshot.flags());
         result.unlockedRooms.clear(); result.unlockedRooms.addAll(snapshot.unlockedRooms());
+        // Preserve the old trip, current room, inventory, read markers and earned progress.
+        // Map its already-failed prototype to the current failure event without replaying
+        // rewards or effects. The player can return to the present and finish normal repair.
+        // Do not award GATE001 or any puzzle: those still require the real repair chain.
+        if (result.firstTravelComplete()) {
+            ProgressCatalog.Step failure = catalog.steps().get("ACT_START_FAILURE");
+            if (failure != null) {
+                result.completed.add(failure.id());
+                result.flags.addAll(failure.flags());
+            }
+        }
+        // A pre-reorder save may have assembled its module but not calibrated yet.
+        // Grant only the newly earned room gate, never replay rewards or consumption.
+        ProgressCatalog.Step pastGate = catalog.steps().get("GATE001");
+        if (pastGate != null && !result.done("GATE001") && !result.firstTravelComplete()
+                && !result.introPresent() && result.completed.containsAll(pastGate.requires())
+                && result.items.containsAll(pastGate.items())) {
+            result.completed.add(pastGate.id());
+            result.unlockedRooms.addAll(pastGate.unlock());
+        }
+        StoryProgress.migrateLegacy(result);
         return result;
     }
 
@@ -199,25 +247,25 @@ public final class GameState {
     public boolean canDepart() { return introPresent() ? available("ACT_START_FAILURE") : usbComplete() && deviceComplete(); }
     public String usbNext() { return missionNext("M_USB"); }
     public String deviceNext() { return missionNext("M_DEVICE"); }
-    public boolean hasSparePart() { return has("SPARE"); }
+    public boolean hasSparePart() { return has("SPARE") || has("TUNED_SPARE"); }
     public boolean isWatchRepaired() { return flag("watch_repaired"); }
     public boolean isDiagnosisComplete() { return done("PZ001"); }
-    public boolean hasCorePart() { return has("CORE"); }
+    public boolean hasCorePart() { return has("CORE_ASSEMBLY") || (!done("PZ024") && has("CORE")) || (flag("core_inserted") && !isCoreInstalled()); }
     public boolean isCoreInstalled() { return flag("core_installed"); }
     public boolean isEscaped() { return flag("escaped"); }
     public void completeDiagnosis() { complete("PZ001"); }
     public void collectSparePart() { complete("PZ002"); }
     public void repairWatch() { complete("ACT_REPAIR"); }
-    public void collectCorePart() { complete("PZ003"); }
+    public void collectCorePart() { if(!coreSeparationSatisfied())complete(catalog.steps().containsKey("PZ030")?"PZ030":"PZ003"); }
     public void installCorePart() { complete("ACT_INSTALL"); }
     public void escape() { complete("ACT_ESCAPE"); }
     public void moveToPast() {
         if (introPresent()) { usePrototype(); return; }
-        if (era() != Era.PRESENT) throw new IllegalStateException("현재에서만 과거로 이동할 수 있습니다.");
+        if (era() != Era.PRESENT) throw new IllegalStateException(GameText.get("progress_message.014"));
         enterRoom("past_1");
     }
     public void moveToFuture() {
-        if (era() != Era.PAST) throw new IllegalStateException("과거에서만 미래로 이동할 수 있습니다.");
+        if (era() != Era.PAST) throw new IllegalStateException(GameText.get("progress_message.015"));
         enterRoom("future_1");
     }
 }

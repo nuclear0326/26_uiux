@@ -10,9 +10,11 @@ final class GamePreparation {
     private final Supplier<LabWindowWeather> loader;
     private CompletableFuture<LabWindowWeather> future;
     GamePreparation(){this(()->{
+        var motion=BackgroundMotionData.prepareAsync();
         LabWindowWeather weather=new LabWindowWeather();
         InventoryPanel.prepareImages(); // Also prepares NotebookStyle's paper image.
         timeescape.system.DialogueCatalog.standard(); // Text file IO stays off the EDT.
+        motion.join(); // Complete fixed geometry before publishing the playable scene.
         return weather;
     });}
     GamePreparation(Supplier<LabWindowWeather> loader){this.loader=loader;}

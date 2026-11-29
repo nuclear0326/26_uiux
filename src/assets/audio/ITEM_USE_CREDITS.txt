@@ -1,0 +1,21 @@
+Approved part attachment sound: I3 once + softened fast V1 after 180 ms.
+
+I3: switch_001.ogg from Interface Sounds by Kenney.
+https://opengameart.org/content/interface-sounds
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+Attribution not required. OGG decoded to PCM WAV, original timing and pitch preserved.
+
+V1: squeaky valve 2.wav by FreqMan (Richard Frohlich).
+https://freesound.org/people/FreqMan/sounds/31379/
+Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+Credited redistribution: https://dr-umbrus.itch.io/mechanical-wonders
+Two valve excerpts from that distribution; not claimed byte-identical to Freesound's original.
+Changes: two distinct excerpts trimmed to 0.280 s and 0.210 s, separated by 50 ms;
+gain adjustment, 5 ms edge fades; high shelf -5 dB at 2.5 kHz; overall -2 dB.
+No pitch or speed change. Combined with I3 starting 180 ms earlier; full I3 tail preserved.
+Credit title, creator, source, license and modifications when redistributing.
+
+item_use.wav: 44.1 kHz stereo PCM16, approximately 0.720 s.
+GameAudio's existing 0.60 SFX base gain and user volume settings apply at playback.
+The file does not bake in a second 0.60 reduction. Approved 2026-11-29.
