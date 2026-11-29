@@ -1,0 +1,47 @@
+namespace TimeEscape.Future
+{
+    public class AfterimageSocketPuzzle
+    {
+        public int PastStep { get; private set; }
+        public int PresentStep { get; private set; }
+        public int FutureStep { get; private set; }
+
+        public int StepCount { get; }
+        public bool IsSocketStabilized => PastStep == PresentStep && PresentStep == FutureStep;
+        public bool IsCoreInserted { get; private set; }
+
+        public AfterimageSocketPuzzle(
+            int stepCount,
+            int initialPastStep,
+            int initialPresentStep,
+            int initialFutureStep)
+        {
+            StepCount = stepCount > 1 ? stepCount : 4;
+            PastStep = WrapStep(initialPastStep);
+            PresentStep = WrapStep(initialPresentStep);
+            FutureStep = WrapStep(initialFutureStep);
+        }
+
+        public void ShiftPast(int delta) => PastStep = WrapStep(PastStep + delta);
+        public void ShiftPresent(int delta) => PresentStep = WrapStep(PresentStep + delta);
+        public void ShiftFuture(int delta) => FutureStep = WrapStep(FutureStep + delta);
+
+        public (bool inserted, string message) InsertCorePart(bool hasAssembledCorePart)
+        {
+            if (!hasAssembledCorePart)
+                return (false, "완성된 핵심 부품이 아직 준비되지 않았습니다.");
+
+            if (!IsSocketStabilized)
+                return (false, "잔상 정렬이 맞지 않아 부품이 튕겨 나왔습니다. 잔상을 다시 조정하세요.");
+
+            IsCoreInserted = true;
+            return (true, "세 시간대의 장착 위치가 일치했다. 완성 부품을 삽입한다. 부품이 고정됐다. 최종 좌표를 입력해 탈출하라.");
+        }
+
+        private int WrapStep(int step)
+        {
+            int wrapped = step % StepCount;
+            return wrapped < 0 ? wrapped + StepCount : wrapped;
+        }
+    }
+}
