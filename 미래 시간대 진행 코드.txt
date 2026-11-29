@@ -1,0 +1,64 @@
+namespace TimeEscape.Future
+{
+    public enum FutureStageStep
+    {
+        LadderPuzzle,
+        PowerPuzzle,
+        PartAssembly,
+        AfterimageInsertion,
+        EscapeReady
+    }
+
+    public class FutureStageController
+    {
+        public FutureStageStep CurrentStep { get; private set; } = FutureStageStep.LadderPuzzle;
+        public bool CanEscape => CurrentStep == FutureStageStep.EscapeReady;
+
+        public TimeCoreLadderPuzzle LadderPuzzle { get; }
+        public PowerSumPuzzle PowerPuzzle { get; }
+        public PartAssemblyPuzzle AssemblyPuzzle { get; }
+        public AfterimageSocketPuzzle AfterimagePuzzle { get; }
+
+        public FutureStageController(
+            TimeCoreLadderPuzzle ladderPuzzle,
+            PowerSumPuzzle powerPuzzle,
+            PartAssemblyPuzzle assemblyPuzzle,
+            AfterimageSocketPuzzle afterimagePuzzle)
+        {
+            LadderPuzzle = ladderPuzzle;
+            PowerPuzzle = powerPuzzle;
+            AssemblyPuzzle = assemblyPuzzle;
+            AfterimagePuzzle = afterimagePuzzle;
+        }
+
+        public bool TryCompleteCurrentStep()
+        {
+            switch (CurrentStep)
+            {
+                case FutureStageStep.LadderPuzzle:
+                    if (!LadderPuzzle.HasStabilizerPart) return false;
+                    CurrentStep = FutureStageStep.PowerPuzzle;
+                    return true;
+
+                case FutureStageStep.PowerPuzzle:
+                    if (!PowerPuzzle.HasOutputPart) return false;
+                    CurrentStep = FutureStageStep.PartAssembly;
+                    return true;
+
+                case FutureStageStep.PartAssembly:
+                    if (!AssemblyPuzzle.ConfirmAssembly()) return false;
+                    CurrentStep = FutureStageStep.AfterimageInsertion;
+                    return true;
+
+                case FutureStageStep.AfterimageInsertion:
+                    var result = AfterimagePuzzle.InsertCorePart(AssemblyPuzzle.HasAssembledCorePart);
+                    if (!result.inserted) return false;
+                    CurrentStep = FutureStageStep.EscapeReady;
+                    return true;
+
+                default:
+                    return false;
+            }
+        }
+    }
+}
