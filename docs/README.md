@@ -1,3 +1,7 @@
+[최신 v174 마지막 동기화 판정 확대](ENDING_TOLERANCE_V174.md)
+
+[v173 입력과 화면 비율 수정](INPUT_VIEWPORT_V173.md)
+
 - [취소된 v169 엔딩 음악 실험](ENDING_BGM_V169.md)
 
 [최신 v168 과거 강조와 메모 클릭 영역](PAST_HINTS_V168.md)

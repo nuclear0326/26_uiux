@@ -22,7 +22,7 @@ public final class VerifyPastBackground151 {
  }
  static void write(BufferedImage im,Path p)throws Exception{ImageIO.write(im,"png",p.toFile());}
  static Point findVisibleInterior(Hotspot h,GameScenePanel scene){
-  Rectangle r=SceneViewport.cover(scene.getWidth(),scene.getHeight()),b=h.bounds();
+  Rectangle r=SceneViewport.safeZoom(scene.getWidth(),scene.getHeight(),Era.PAST),b=h.bounds();
   for(int y=b.y+4;y<b.y+b.height-4;y+=3)for(int x=b.x+4;x<b.x+b.width-4;x+=3){
    if(!h.contains(x,y)||!h.contains(x-3,y)||!h.contains(x+3,y)||!h.contains(x,y-3)||!h.contains(x,y+3))continue;
    int sx=r.x+(int)Math.round(x*r.width/1920.),sy=r.y+(int)Math.round(y*r.height/1080.);

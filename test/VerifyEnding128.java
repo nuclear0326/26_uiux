@@ -62,13 +62,13 @@ public final class VerifyEnding128 {
         var f=EndingEchoPuzzle.class.getDeclaredField("values");f.setAccessible(true);double[] values=(double[])f.get(m);values[0]=frequency;values[1]=phase;
     }
     static void toleranceChecks()throws Exception{
-        ok(EndingEchoPuzzle.MATCH_TOLERANCE==.010,"approved one percent tolerance");
+        ok(EndingEchoPuzzle.MATCH_TOLERANCE==.015,"approved one and a half percent tolerance");
         for(int axis=0;axis<2;axis++)for(int sign:new int[]{-1,1}){
-            var m=new EndingEchoPuzzle();double[] values={.72,.46};values[axis]+=sign*.010;
+            var m=new EndingEchoPuzzle();double[] values={.72,.46};values[axis]+=sign*.015;
             setValues(m,values[0],values[1]);ok(m.aligned(),"inclusive tolerance boundary");
             values[axis]+=sign*.0001;setValues(m,values[0],values[1]);ok(!m.freeze(),"outside boundary rejected");
         }
-        var near=new EndingEchoPuzzle();setValues(near,.728,.452);ok(near.aligned()&&near.freeze(),"old rejected offset now accepted");
+        var near=new EndingEchoPuzzle();setValues(near,.734,.446);ok(near.aligned()&&near.freeze(),"old rejected offset now accepted");
         ok(near.control(0)==.72&&near.control(1)==.46,"completion still fixes exact target");
         var one=new EndingEchoPuzzle();setValues(one,.728,.48);ok(!one.freeze(),"both values must match");
     }

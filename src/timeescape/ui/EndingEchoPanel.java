@@ -37,6 +37,7 @@ final class EndingEchoPanel extends JPanel {
     EndingEchoPanel(Runnable solved,LongSupplier clock,Sound sound){
         this.solved=solved;this.clock=clock;this.sound=sound;
         setOpaque(true);setBackground(Color.BLACK);setFocusable(true);setCursor(GameCursors.normal());
+        putClientProperty("explicitTabControl",true);
         getAccessibleContext().setAccessibleName("시간 파동 동기화");
         timer=new Timer(33,e->advance());timer.setCoalesce(true);
         addMouseListener(new MouseAdapter(){

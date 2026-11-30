@@ -30,10 +30,16 @@ public final class GameFrame extends JFrame implements GameView {
     private ContinueFadePanel continueFade;
     private CommonTravelPanel commonTravel;
     private Runnable commonTravelCleanup;
+    private final GameInputPolicy inputPolicy;
 
     public GameFrame(){
-        super("TIME ESCAPE");setCursor(GameCursors.normal());setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        super("TIME_ESCAPE");setCursor(GameCursors.normal());setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         setMinimumSize(new Dimension(1020,650));setSize(1500,880);setLocationRelativeTo(null);
+        inputPolicy=GameInputPolicy.install(this,event->{
+            if(scene==null)return;
+            scene.handleShiftKey(event,javax.swing.SwingUtilities.getWindowAncestor(event.getComponent())==this
+                &&scene.isShowing()&&(endingScreen==null||!endingScreen.active()));
+        });
         controller=new GameController(this,new GameSession(),PuzzleDialogs.launchers(this));
         mainMenu=new MainMenuPanel(controller);cards.add(mainMenu,MENU);cards.add(gameRoot,GAME);
         setContentPane(cards);cardLayout.show(cards,MENU);controller.initialize();
@@ -44,7 +50,7 @@ public final class GameFrame extends JFrame implements GameView {
         });
     }
     @Override public void dispose(){if(controller==null)super.dispose();else controller.requestClose();}
-    @Override public void disposeWindow(){super.dispose();}
+    @Override public void disposeWindow(){inputPolicy.close();super.dispose();}
     @Override public void setWindowEnabled(boolean enabled){if(!enabled&&hud!=null)hud.cancelItemDrag();setEnabled(enabled);}
     @Override public void prepareResources(){mainMenu.prepareEffects();preparation.prepare();}
     @Override public CompletableFuture<Boolean> prepareGameView(){

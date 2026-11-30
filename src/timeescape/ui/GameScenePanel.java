@@ -25,7 +25,6 @@ import java.util.function.Consumer;
 import javax.swing.AbstractAction;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
-import javax.swing.KeyStroke;
 import javax.swing.Timer;
 import timeescape.model.Era;
 import timeescape.scene.Hotspot;
@@ -171,6 +170,16 @@ public final class GameScenePanel extends JPanel {
         hoverTimer.start();
         repaint();
     }
+    void setShiftHeld(boolean held){
+        if(held&&inputBlocked)return;
+        if(shiftHeld==held)return;
+        shiftHeld=held;updateRevealHold();
+    }
+    void handleShiftKey(java.awt.event.KeyEvent event,boolean allowPress){
+        if(event.getKeyCode()!=java.awt.event.KeyEvent.VK_SHIFT)return;
+        if(event.getID()==java.awt.event.KeyEvent.KEY_RELEASED)setShiftHeld(false);
+        else if(allowPress&&event.getID()==java.awt.event.KeyEvent.KEY_PRESSED)setShiftHeld(true);
+    }
     private void clearHighlights() {
         shiftHeld = middleHeld = false;
         revealHeld = false;
@@ -274,22 +283,15 @@ public final class GameScenePanel extends JPanel {
         addMouseMotionListener(mouse);
         addMouseListener(mouse);
         // Hold Shift or the middle mouse button; release both to fade out.
-        var keys = getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
-        keys.put(KeyStroke.getKeyStroke("shift pressed SHIFT"), "revealObjects");
-        keys.put(KeyStroke.getKeyStroke("pressed SHIFT"), "revealObjects");
-        keys.put(KeyStroke.getKeyStroke("released SHIFT"), "hideObjects");
-        keys.put(KeyStroke.getKeyStroke("shift released SHIFT"), "hideObjects");
+        // Physical Shift events are observed by GameInputPolicy, independent of Ctrl/Alt.
         getActionMap().put("revealObjects", new AbstractAction() {
             @Override public void actionPerformed(ActionEvent e) {
-                if(inputBlocked)return;
-                shiftHeld = true;
-                updateRevealHold();
+                setShiftHeld(true);
             }
         });
         getActionMap().put("hideObjects", new AbstractAction() {
             @Override public void actionPerformed(ActionEvent e) {
-                shiftHeld = false;
-                updateRevealHold();
+                setShiftHeld(false);
             }
         });
     }
@@ -311,7 +313,7 @@ public final class GameScenePanel extends JPanel {
     }
 
     private Rectangle displayRect() {
-        return SceneViewport.cover(getWidth(), getHeight());
+        return SceneViewport.safeZoom(getWidth(), getHeight(), era);
     }
 
     private Hotspot hitTest(Point p) {

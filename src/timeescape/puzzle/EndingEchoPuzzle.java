@@ -2,7 +2,7 @@ package timeescape.puzzle;
 
 /** Wave controls only. The existing runner owns progress, rewards and saves. */
 public final class EndingEchoPuzzle {
-    public static final double FREQUENCY_TARGET=.72, PHASE_TARGET=.46, MATCH_TOLERANCE=.010;
+    public static final double FREQUENCY_TARGET=.72, PHASE_TARGET=.46, MATCH_TOLERANCE=.015;
     private final double[] values={.22,.80};
     private boolean frozen,cancelled;
     private static double clamp(double n){return Math.max(0,Math.min(1,n));}

@@ -1,7 +1,13 @@
 # TIME ESCAPE
 
 Java 21, Swing, Java2D로 제작 중인 시간 테마 방탈출 게임입니다.
-현재 버전은 v172입니다. [문구 편집 파일](src/assets/text/README.md)에서 아이템, 목표, 연구 기록과 대사를 직접 수정할 수 있습니다.
+현재 최종 배포는 TIME_ESCAPE(v176)입니다. [문구 편집 파일](src/assets/text/README.md)에서 아이템, 목표, 연구 기록과 대사를 직접 수정할 수 있습니다.
+
+v175에서는 오브젝트가 잘리지 않는 범위까지 확대해 여백을 줄입니다. 시연 저장소 4개를 유지했습니다. [표시 규칙과 검증](docs/SAFE_SCENE_ZOOM.md).
+
+v174에서는 마지막 파동 동기화의 주기와 위상 허용 오차를 ±1.0%에서 ±1.5%로 넓혔습니다. 연동 조절, 650ms 안정화, 완료와 저장은 유지합니다. [검증](docs/ENDING_TOLERANCE_V174.md).
+
+v173에서는 Esc 반복, Shift 해제, 버튼 키보드 실행과 창 비율에 따른 오브젝트 잘림을 수정했습니다. 연구실 전체를 표시하며 비율이 다르면 어두운 여백을 사용합니다. [수정과 검증](docs/INPUT_VIEWPORT_V173.md).
 
 v171에서 [문구 정리와 안내 통합](docs/TEXT_GUIDANCE_V171.md)을 적용했습니다. 별도 음악은 사용하지 않으며 기존 환경음과 효과음을 유지합니다.
 
@@ -37,7 +43,7 @@ v143에서는 13개 장면의 대사를 서술형으로 정리하고 확인된 �
 
 Windows 배포 ZIP 전체를 압축 해제한 뒤 `TimeEscape/TimeEscape.exe`를 실행합니다.
 EXE 옆 `app`과 `runtime` 폴더가 필요합니다. 배포본은 Java 실행 환경을 포함합니다.
-최신 배포 위치는 저장소 옆 `../26_uiux_artifacts/outputs/uix_v172_windows/TimeEscape`입니다. ZIP은 같은 outputs의 `TIME_ESCAPE_v172_Windows.zip`입니다.
+최신 시연용 배포: `C:/Users/choiw/Documents/Codex/2026-11-30/time-escape-final/outputs/TIME_ESCAPE.zip`. 압축 해제 후 `TIME_ESCAPE/TIME_ESCAPE.exe`를 사용합니다. 개인 저장과 분리된 시연 저장소 4개를 포함합니다. 이전 일반 v174 배포는 저장소 옆 artifacts에 유지됩니다.
 
 ## 개발과 빌드
 
@@ -45,9 +51,11 @@ Eclipse에서 Java 프로젝트로 열고 JDK 21 이상을 사용합니다. 원�
 저장소 루트 PowerShell에서 다음 명령으로 빌드·패키징합니다. 게임은 자동 실행하지 않습니다.
 
 ```powershell
-& ./tools/build.ps1 -JavaHome "JDK21경로" -Version 172
-python tools/package_windows.py --version 172 --base 171 --zip
+& ./tools/build.ps1 -JavaHome "JDK21경로" -Version 176
+python tools/package_windows.py --version 176 --base 174 --zip
 ```
+
+위 명령은 저장 파일을 제외하는 일반 배포용입니다. 시연용 ZIP은 별도 구성했으며 해당 ZIP을 사용해야 준비된 저장소가 포함됩니다.
 
 패키징에는 `--base`에 해당하는 기존 배포본의 EXE와 runtime이 필요합니다.
 새 환경에서는 기준 배포본을 먼저 외부 outputs에 준비해야 합니다.

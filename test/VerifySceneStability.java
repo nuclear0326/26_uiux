@@ -13,7 +13,7 @@ public final class VerifySceneStability {
    for(int[] size:new int[][]{{1484,775},{1280,720},{1024,768},{1920,1014},{2560,1080}}){
     var t=new FirstTravelOverlay();t.setSize(size[0],size[1]);
     var on=ImageAssets.background(Era.PRESENT);var off=ImageAssets.presentOff();field(t,"on",on);field(t,"off",off);
-    var scene=new GameScenePanel(id->{});scene.setSize(size[0],size[1]);
+    var scene=new GameScenePanel(id->{});scene.setEra(Era.PRESENT);scene.setSize(size[0],size[1]);
     var method=GameScenePanel.class.getDeclaredMethod("displayRect");method.setAccessible(true);
     Rectangle r=(Rectangle)method.invoke(scene);
     for(double time:new double[]{0,.2,4.8,5.47,5.7,5.92,6.3,7.4,7.599}){

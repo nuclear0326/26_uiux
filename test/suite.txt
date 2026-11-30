@@ -103,3 +103,5 @@ VerifyNotebookRefresh167
 VerifyPastHints168
 VerifyCopy171
 VerifyText172
+VerifyInputViewport173
+VerifySafeZoom

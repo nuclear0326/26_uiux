@@ -16,7 +16,7 @@ public final class VerifyArchiveLocation148 {
  static void ok(boolean b,String m){if(!b)throw new AssertionError(m);checks++;}
  static void field(Object o,String n,Object v)throws Exception{var f=o.getClass().getDeclaredField(n);f.setAccessible(true);f.set(o,v);}
  static Object field(Object o,String n)throws Exception{var f=o.getClass().getDeclaredField(n);f.setAccessible(true);return f.get(o);}
- static Point screen(GameScenePanel s,int x,int y){Rectangle r=SceneViewport.cover(s.getWidth(),s.getHeight());return new Point(r.x+(int)Math.round(x*r.width/1920.),r.y+(int)Math.round(y*r.height/1080.));}
+ static Point screen(GameScenePanel s,int x,int y){Rectangle r=SceneViewport.safeZoom(s.getWidth(),s.getHeight(),Era.PAST);return new Point(r.x+(int)Math.round(x*r.width/1920.),r.y+(int)Math.round(y*r.height/1080.));}
  static void click(GameScenePanel s,int x,int y){Point p=screen(s,x,y);s.dispatchEvent(new MouseEvent(s,MouseEvent.MOUSE_CLICKED,System.currentTimeMillis(),0,p.x,p.y,1,false,MouseEvent.BUTTON1));}
  static BufferedImage render(JComponent c,int w,int h){c.setSize(w,h);VerifyArchiveLock133.layout(c);VerifyArchiveLock133.layout(c);var im=new BufferedImage(w,h,BufferedImage.TYPE_INT_RGB);var g=im.createGraphics();c.printAll(g);g.dispose();return im;}
  static void write(BufferedImage im,Path p)throws Exception{ImageIO.write(im,"png",p.toFile());}

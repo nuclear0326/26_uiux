@@ -67,7 +67,7 @@ final class FirstTravelOverlay extends JComponent {
         if(on==null)return;
         Graphics2D g=(Graphics2D)graphics.create();
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        Rectangle r=SceneViewport.cover(getWidth(),getHeight());
+        Rectangle r=SceneViewport.safeZoom(getWidth(),getHeight(),Era.PRESENT);
         // Same crop and layer order as gameplay; only illumination changes.
         g.drawImage(off,r.x,r.y,r.width,r.height,null);
         float light=(float)(1-darkness(seconds));

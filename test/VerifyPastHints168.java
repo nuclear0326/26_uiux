@@ -42,7 +42,7 @@ public final class VerifyPastHints168 {
    Hotspot memo=HotspotCatalog.of(Era.PAST).stream().filter(h->h.id().equals("PAST_MEMO")).findFirst().orElseThrow();
    for(Hotspot h:HotspotCatalog.of(Era.PAST))if(h!=memo){Area overlap=new Area(memo.shape());overlap.intersect(new Area(h.shape()));ok(overlap.isEmpty(),"memo does not steal "+h.id());}
    for(int[] size:new int[][]{{1920,1080},{1440,900},{1280,720},{2560,1080}}){
-    scene.setSize(size[0],size[1]);Rectangle viewport=SceneViewport.cover(size[0],size[1]);int visible=0;
+    scene.setSize(size[0],size[1]);Rectangle viewport=SceneViewport.safeZoom(size[0],size[1],Era.PAST);int visible=0;
     for(int[] xy:new int[][]{{1500,846},{1650,875},{1500,930},{1430,965},{1620,1008}}){
      ok(memo.contains(xy[0],xy[1]),"cover sample is inside silhouette");
      int x=viewport.x+(int)Math.round(xy[0]*viewport.width/1920.),y=viewport.y+(int)Math.round(xy[1]*viewport.height/1080.);

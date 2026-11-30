@@ -18,9 +18,8 @@ public class VerifyHotspots {
    panel.setEra(eras[i]);
    for(int[] size:new int[][]{{1920,1080},{1120,700},{800,900}}) {
     panel.setSize(size[0],size[1]);
-    double s=Math.min(size[0]/1920.0,size[1]/1080.0);
-    int w=(int)Math.round(1920*s),h=(int)Math.round(1080*s);
-    Point p=new Point((size[0]-w)/2+(int)Math.round(points[i][0]*w/1920.0),(size[1]-h)/2+(int)Math.round(points[i][1]*h/1080.0));
+    var view=GameScenePanel.class.getDeclaredMethod("displayRect");view.setAccessible(true);Rectangle r=(Rectangle)view.invoke(panel);
+    Point p=new Point(r.x+(int)Math.round(points[i][0]*r.width/1920.0),r.y+(int)Math.round(points[i][1]*r.height/1080.0));
     if(hit.invoke(panel,p)==null) throw new AssertionError("Scaled hit failed: "+eras[i]);
     if(hit.invoke(panel,new Point(0,0))!=null) throw new AssertionError("Background hit");
    }
@@ -58,6 +57,7 @@ public class VerifyHotspots {
   var preview=new BufferedImage(1410,790,BufferedImage.TYPE_INT_RGB);
   var pg=preview.createGraphics();layout.paint(pg);pg.dispose();
   ImageIO.write(preview,"png",timeescape.testutil.ArtifactPaths.file("v7-shift-preview.png"));
+  panel.removeNotify(); // Stop reveal timers after the offscreen preview.
   System.out.println("Shift press/repeat/release/focus-loss and F3 removal passed.");
   System.out.println("Hotspot checks passed: 3 eras x 3 sizes; background and ring gap excluded; Shift renders saved.");
  } catch(Exception e){throw new RuntimeException(e);} });
