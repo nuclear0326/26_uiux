@@ -413,7 +413,34 @@ public final class GameScenePanel extends JPanel {
         overlay.dispose();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        if (!revealHeld && hovered != null) {
+        if (!revealHeld && hovered != null) {String eraName = switch (era) {
+    case PAST -> "과거";
+    case PRESENT -> "현재";
+    case FUTURE -> "미래";
+};
+
+Color eraColor = switch (era) {
+    case PAST -> new Color(255, 204, 121);
+    case PRESENT -> new Color(158, 245, 210);
+    case FUTURE -> new Color(151, 219, 255);
+};
+
+int badgeX = r.x + 20;
+int badgeY = r.y + 20;
+
+g2.setFont(new Font("맑은 고딕", Font.BOLD, 17));
+String eraText = "시대  ·  " + eraName;
+int badgeWidth = g2.getFontMetrics().stringWidth(eraText) + 28;
+
+g2.setColor(new Color(5, 12, 20, 220));
+g2.fillRoundRect(badgeX, badgeY, badgeWidth, 38, 14, 14);
+
+g2.setColor(eraColor);
+g2.drawRoundRect(badgeX, badgeY, badgeWidth, 38, 14, 14);
+
+g2.setColor(Color.WHITE);
+g2.drawString(eraText, badgeX + 14, badgeY + 25);
+
             paintObjectLabel(g2, hovered, r);
         }        g2.dispose();
     }
