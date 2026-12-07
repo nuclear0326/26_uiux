@@ -90,7 +90,7 @@ protected void paintComponent(Graphics g) {
 
     overlay.dispose();
 
-    // 시대 표시와 오브젝트 이름표는 화면 좌표로 그려 글자 크기를 유지한다.
+    // 이후 UI 요소는 화면 좌표로 그려 글자 크기를 유지한다.
     g2.setRenderingHint(
         RenderingHints.KEY_ANTIALIASING,
         RenderingHints.VALUE_ANTIALIAS_ON
@@ -100,6 +100,7 @@ protected void paintComponent(Graphics g) {
         RenderingHints.VALUE_TEXT_ANTIALIAS_ON
     );
 
+    // 현재 시대 표시
     String eraName = switch (era) {
         case PAST -> "과거";
         case PRESENT -> "현재";
@@ -128,6 +129,23 @@ protected void paintComponent(Graphics g) {
     g2.setColor(Color.WHITE);
     g2.drawString(eraText, badgeX + 14, badgeY + 25);
 
+    // 상호작용 조작 안내
+    String controlText = revealHeld
+        ? "키를 놓으면 강조 표시가 사라집니다"
+        : "Shift / 휠 클릭: 상호작용 가능한 사물 표시";
+
+    g2.setFont(new Font("맑은 고딕", Font.PLAIN, 14));
+    int hintWidth = g2.getFontMetrics().stringWidth(controlText) + 24;
+    int hintX = r.x + 20;
+    int hintY = r.y + r.height - 48;
+
+    g2.setColor(new Color(5, 12, 20, 210));
+    g2.fillRoundRect(hintX, hintY, hintWidth, 32, 12, 12);
+
+    g2.setColor(new Color(230, 238, 245));
+    g2.drawString(controlText, hintX + 12, hintY + 21);
+
+    // 마우스를 올린 오브젝트의 이름표
     if (!revealHeld && hovered != null) {
         paintObjectLabel(g2, hovered, r);
     }
